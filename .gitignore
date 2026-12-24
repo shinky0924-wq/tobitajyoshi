@@ -1,10 +1,12 @@
 node_modules/
+dist/
 build/
 coverage/
 .DS_Store
 *.log
 .env*
 !.env.example
-dist/
 *.zip
 public/*.zip
+bun.lock
+.aistudio/

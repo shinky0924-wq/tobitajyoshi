@@ -10,7 +10,7 @@ interface ArticleCardImageProps {
   isDetailHero?: boolean;
 }
 
-const DEFAULT_FALLBACK_IMAGE = '/images/japanese_hero_banner.jpg';
+const DEFAULT_FALLBACK_IMAGE = '/images/col_beginner_guide_art_1787803245812.jpg';
 
 const normalizeUrl = (originalUrl?: string): string => {
   if (!originalUrl) return DEFAULT_FALLBACK_IMAGE;
@@ -66,7 +66,6 @@ export const ArticleCardImage: FC<ArticleCardImageProps> = memo(({
         alt={alt}
         loading="lazy"
         decoding="async"
-        referrerPolicy="no-referrer"
         onError={handleError}
         className={`w-full h-full object-cover transition-transform duration-500 ${
           !isDetailHero ? 'group-hover:scale-105' : ''

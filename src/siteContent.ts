@@ -1,6 +1,7 @@
 import siteContentJson from '../data/siteContent.json';
 
 export interface SiteContent {
+  lastUpdated?: string;
   hero: {
     tagline: string;
     titleLine1: string;
@@ -8,6 +9,7 @@ export interface SiteContent {
     descriptionLine1: string;
     descriptionLine2: string;
     descriptionLine3: string;
+    fullDescription?: string;
     ctaButtonText: string;
     badgeText: string;
   };
@@ -25,11 +27,13 @@ export interface SiteContent {
   reasons: {
     title: string;
     subtitle: string;
+    description?: string;
     items: {
       number: string;
       iconName: string;
       title: string;
       description: string;
+      appealPoints?: string[];
     }[];
   };
   jobs: {
@@ -72,35 +76,49 @@ export interface SiteContent {
   };
 }
 
-export const SITE_CONTENT_VERSION = '20260911_direct_recruitment_v6';
 export const DEFAULT_SITE_CONTENT: SiteContent = siteContentJson as any;
 
 export function getStoredSiteContent(): SiteContent {
   if (typeof window === 'undefined') return DEFAULT_SITE_CONTENT;
   try {
-    const currentVer = localStorage.getItem('custom_site_content_version');
-    if (currentVer !== SITE_CONTENT_VERSION) {
-      localStorage.removeItem('custom_site_content');
-      localStorage.setItem('custom_site_content_version', SITE_CONTENT_VERSION);
-      return DEFAULT_SITE_CONTENT;
-    }
-
     const stored = localStorage.getItem('custom_site_content');
     if (!stored) {
       return DEFAULT_SITE_CONTENT;
     }
     const customContent = JSON.parse(stored);
-
-    // Sanitize any stale agency-like strings
-    if (customContent.hero?.descriptionLine1?.includes('お店選び') || customContent.hero?.descriptionLine1?.includes('お店探し')) {
-      delete customContent.hero.descriptionLine1;
+    
+    // Auto-migrate: If the stored custom hero contains obsolete/stale text from previous versions, reset hero to current DEFAULT_SITE_CONTENT.hero
+    if (
+      customContent.hero &&
+      (customContent.hero.titleLine1?.includes('店舗直営求人') ||
+       customContent.hero.titleLine2?.includes('安心の高収入') ||
+       customContent.hero.titleLine1?.includes('飛田新地が') ||
+       customContent.hero.descriptionLine1?.includes('店舗直営だから') ||
+       customContent.hero.descriptionLine1?.includes('安心してお店選び') ||
+       customContent.hero.tagline?.includes('店舗直営公式求人') ||
+       customContent.hero.titleLine1 !== DEFAULT_SITE_CONTENT.hero.titleLine1)
+    ) {
+      customContent.hero = { ...DEFAULT_SITE_CONTENT.hero };
+      try {
+        localStorage.setItem('custom_site_content', JSON.stringify(customContent));
+      } catch (e) {
+        // ignore
+      }
     }
-    if (customContent.consultation?.description?.includes('お店探し') || customContent.consultation?.description?.includes('お店選び')) {
-      delete customContent.consultation.description;
+
+    // Auto-migrate reasons: if containing old items like '飛田新地専門', reset to new DEFAULT_SITE_CONTENT.reasons
+    if (customContent.reasons && (customContent.reasons.items?.[0]?.title === '飛田新地専門' || customContent.reasons.subtitle === '選ばれる6つの理由')) {
+      customContent.reasons = { ...DEFAULT_SITE_CONTENT.reasons };
+      try {
+        localStorage.setItem('custom_site_content', JSON.stringify(customContent));
+      } catch (e) {
+        // ignore
+      }
     }
 
     const merged = { ...DEFAULT_SITE_CONTENT };
     
+    merged.lastUpdated = DEFAULT_SITE_CONTENT.lastUpdated || customContent.lastUpdated;
     if (customContent.hero) merged.hero = { ...merged.hero, ...customContent.hero };
     if (customContent.concerns) merged.concerns = { ...merged.concerns, ...customContent.concerns };
     if (customContent.reasons) merged.reasons = { ...merged.reasons, ...customContent.reasons };
@@ -120,7 +138,6 @@ export function saveSiteContent(content: SiteContent) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem('custom_site_content', JSON.stringify(content));
-    localStorage.setItem('custom_site_content_version', SITE_CONTENT_VERSION);
   } catch (e) {
     console.error('Error saving site content to localStorage:', e);
   }

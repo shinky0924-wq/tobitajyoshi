@@ -1,8 +1,20 @@
+export type BlogCategoryType =
+  | 'beginner'
+  | 'salary'
+  | 'safety'
+  | 'interview'
+  | 'workstyle'
+  | 'streets'
+  | 'dorm'
+  | 'rules'
+  | 'hospitality'
+  | 'lifestyle';
+
 export interface BlogArticle {
   id: string;
   title: string;
   slug: string;
-  category: 'beginner' | 'salary' | 'security' | 'lifestyle' | 'onboarding';
+  category: BlogCategoryType;
   categoryLabel: string;
   publishedAt: string;
   readTime: string;
@@ -94,7 +106,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         type: 'list',
         items: [
-          'お酒を強要される、一気飲みをするような環境は一切ありません。下戸の女性も大勢活躍しています。',
+          'お酒を強要される、一気飲みをするような環境は一切ありません。お酒が全く飲めない女性も大勢活躍しています。',
           '厳しいノルマや罰金、指名争いなどは一切ありません。自分のペースで気持ちよく働けます。',
           '待機中にお客さまから見える場所に座りますが、専属スタッフが常に近くで見守っており、不審な行為やお行儀の悪いお客さまはスタッフが即座に対応します。'
         ]
@@ -205,8 +217,8 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: '3',
     title: '【秘密厳守】友達・家族に100%バレずに働く5つの「身バレ対策」ルール',
     slug: 'tobitashinchi-privacy-guide',
-    category: 'security',
-    categoryLabel: '安心・身バレ対策',
+    category: 'safety',
+    categoryLabel: '身バレ防止・税金対策',
     publishedAt: '2026-06-18',
     readTime: '3分',
     summary: '「知り合いに会ったらどうしよう」「実家に書類が届く？」そんな心配は無用です。飛田新地だからこそできる鉄壁のプライバシー保護と、当店独自の身バレ対策をご紹介。',
@@ -340,8 +352,8 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: '5',
     title: '【面接ガイド】面接の服装は？持ち物は？採用担当者がチェックする3つのポイント',
     slug: 'tobitashinchi-interview-guide',
-    category: 'onboarding',
-    categoryLabel: '面接・お仕事の流れ',
+    category: 'interview',
+    categoryLabel: '面接・応募・必要書類',
     publishedAt: '2026-06-12',
     readTime: '3分',
     summary: '面接へ行く前に準備することは？当日の服装、必要な書類から、採用担当者が本当に見ているポイントまで、一発合格するための面接ノウハウを伝授します。',

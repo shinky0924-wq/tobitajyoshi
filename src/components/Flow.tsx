@@ -27,16 +27,16 @@ export default function Flow({ content }: FlowProps) {
         </div>
 
         {/* Dynamic Connective Flow Cards */}
-        <div className="relative max-w-4xl mx-auto" id="workflow-wrapper">
-          {/* Connecting line on desktop (from center of item 1 to center of item 5) */}
-          <div className="hidden lg:block absolute top-[28px] left-[10%] right-[10%] h-0.5 border-t-2 border-dashed border-secondary/30 z-0" />
+        <div className="relative" id="workflow-wrapper">
+          {/* Connecting line on desktop */}
+          <div className="hidden lg:block absolute top-[50px] left-[5%] right-[5%] h-0.5 border-t-2 border-dashed border-secondary/30 -z-10" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 md:gap-5 justify-center items-stretch relative z-10">
+          <div className="flex flex-col sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 relative z-10">
             {content.items.map((step, idx) => (
-              <div key={step.number} className="flex flex-col items-center justify-center w-full max-w-xs sm:max-w-none mx-auto">
+              <div key={step.number} className="flex flex-col items-center w-full">
                 {/* Connecting arrow down on mobile, shown between steps */}
                 {idx > 0 && (
-                  <div className="sm:hidden my-1 text-secondary/40 animate-bounce flex justify-center">
+                  <div className="sm:hidden my-1 text-secondary/40 animate-bounce">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>
                   </div>
                 )}
@@ -46,16 +46,16 @@ export default function Flow({ content }: FlowProps) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-20px' }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className="flex flex-col items-center justify-center text-center bg-white p-4 sm:p-4 md:p-5 rounded-2xl border border-rose-100/70 shadow-xs hover:border-secondary/30 hover:shadow-md transition-all w-full h-full group"
+                  className="flex flex-row sm:flex-col items-center sm:text-center text-left bg-white sm:bg-transparent p-4 sm:p-0 rounded-2xl sm:rounded-none border sm:border-0 border-rose-100/40 shadow-sm sm:shadow-none w-full gap-4 sm:gap-0 group"
                   id={`flow-step-${step.number}`}
                 >
                   {/* Round Badge Number component */}
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 rounded-full bg-white border-4 border-secondary flex items-center justify-center font-display font-black text-base sm:text-lg text-secondary shadow-sm group-hover:bg-secondary group-hover:text-white transition-all duration-300 mb-3 transform group-hover:scale-105">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0 rounded-full bg-white border-4 border-secondary flex items-center justify-center font-display font-black text-lg sm:text-xl text-secondary shadow-md group-hover:bg-secondary group-hover:text-white transition-all duration-300 sm:mb-4 transform group-hover:scale-105">
                     {step.number}
                   </div>
 
                   {/* Step Description wrapper */}
-                  <div className="text-center text-xs sm:text-sm font-bold text-on-surface leading-snug">
+                  <div className="flex-1 sm:w-full sm:bg-white px-3 sm:px-4 py-1 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold text-on-surface sm:shadow-sm sm:border sm:border-rose-50 group-hover:border-secondary/20 group-hover:shadow-md transition-all leading-relaxed sm:leading-tight">
                     {step.title}
                   </div>
                 </motion.div>
@@ -63,8 +63,6 @@ export default function Flow({ content }: FlowProps) {
             ))}
           </div>
         </div>
-
-
 
       </div>
     </section>

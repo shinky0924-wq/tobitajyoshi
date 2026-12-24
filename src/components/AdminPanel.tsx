@@ -1,15 +1,13 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { getStoredArticles, saveArticles, BlogArticle, BLOG_CATEGORIES, getValidArticleEyeCatch } from '../blogData';
+import { getStoredArticles, saveArticles, BlogArticle, BLOG_CATEGORIES, getValidArticleEyeCatch, mergeWithDefaultArticles } from '../blogData';
 import { getStoredSiteContent, saveSiteContent, SiteContent, DEFAULT_SITE_CONTENT } from '../siteContent';
-import { getConsultations, updateConsultationStatus, deleteConsultation, saveBlogArticlesToFirestore, saveSiteContentToFirestore } from '../firebase';
+import { getConsultations, updateConsultationStatus, deleteConsultation, saveBlogArticlesToFirestore, saveSiteContentToFirestore, getBlogArticlesFromFirestore, getSiteContentFromFirestore } from '../firebase';
 import { 
   Lock, KeyRound, ShieldAlert, FileText, Plus, Trash2, Edit3, Save, 
-  ArrowLeft, RotateCcw,
-  Share2,
-  ExternalLink, Copy, Check, Eye, HelpCircle, MoveUp, MoveDown, 
+  ArrowLeft, RotateCcw, Copy, Check, Eye, HelpCircle, MoveUp, MoveDown, 
   Grid, LogOut, CheckCircle2, Sparkles, BookOpen, AlertCircle, Settings,
-  Download, Archive, User, Inbox, Heart
+  Download, Archive, User, Inbox, Heart, CalendarCheck
 } from 'lucide-react';
 
 interface AdminPanelProps {
@@ -88,26 +86,6 @@ export default function AdminPanel({ onClose, onRefreshBlog, onRefreshSite }: Ad
   const [alertMessage, setAlertMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isCopied, setIsCopied] = useState(false);
   const [showCodeExport, setShowCodeExport] = useState(false);
-
-  const [randomShareCopied, setRandomShareCopied] = useState(false);
-  const handleCopyRandomUrl = () => {
-    const timestamp = Date.now();
-    const origin = typeof window !== "undefined" ? (window.location.origin.includes("localhost") ? "https://tobitashinchi.pages.dev" : window.location.origin) : "https://tobitashinchi.pages.dev";
-    const randomUrl = `${origin}/blog/random?t=${timestamp}`;
-    navigator.clipboard.writeText(randomUrl);
-    setRandomShareCopied(true);
-    setTimeout(() => setRandomShareCopied(false), 2500);
-  };
-
-  const handlePostToXRandom = () => {
-    const timestamp = Date.now();
-    const origin = typeof window !== "undefined" ? (window.location.origin.includes("localhost") ? "https://tobitashinchi.pages.dev" : window.location.origin) : "https://tobitashinchi.pages.dev";
-    const randomUrl = `${origin}/blog/random?t=${timestamp}`;
-    const text = encodeURIComponent("飛田新地のお仕事コラムをチェック！✨\n安心・高収入の求人情報やリアルな体験談まとめ\n\n#飛田新地 #高収入求人 #お仕事コラム");
-    const tweetUrl = `https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(randomUrl)}`;
-    window.open(tweetUrl, "_blank", "noopener,noreferrer");
-  };
-
 
   // AI batch generator states
   const [showAiGenerator, setShowAiGenerator] = useState(false);
@@ -253,12 +231,19 @@ export default function AdminPanel({ onClose, onRefreshBlog, onRefreshSite }: Ad
   };
 
   const handleSaveSiteContent = async () => {
-    saveSiteContent(siteText);
+    const now = new Date();
+    const todayJp = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+    const toSave: SiteContent = {
+      ...siteText,
+      lastUpdated: siteText.lastUpdated || todayJp
+    };
+    setSiteText(toSave);
+    saveSiteContent(toSave);
     onRefreshSite();
     
     try {
       // 1. Save directly to Firebase Firestore for durable multi-browser real-time synchronization
-      const firestoreSuccess = await saveSiteContentToFirestore(siteText);
+      const firestoreSuccess = await saveSiteContentToFirestore(toSave);
       
       if (firestoreSuccess) {
         showAlert('データベース(Firestore)にサイト文章を永久保存しました！別ブラウザや本番環境でも瞬時に反映されます。');
@@ -293,12 +278,12 @@ export default function AdminPanel({ onClose, onRefreshBlog, onRefreshSite }: Ad
             showAlert('ブラウザには一時保存されましたが、サーバーへの同期に失敗しました。', 'error');
           }
         } catch (serverErr) {
-          console.error('Both Firestore and Server saving failed:', serverErr);
+          console.warn('Both Firestore and Server saving failed:', serverErr);
           showAlert('ブラウザには一時保存されましたが、サーバーへの同期に失敗しました。', 'error');
         }
       }
     } catch (e) {
-      console.error('Error in handleSaveSiteContent:', e);
+      console.warn('Error in handleSaveSiteContent:', e);
       showAlert('ブラウザには一時保存されましたが、サーバーへの同期に失敗しました。', 'error');
     }
   };
@@ -364,20 +349,32 @@ export default function AdminPanel({ onClose, onRefreshBlog, onRefreshSite }: Ad
     
     const loadServerData = async () => {
       try {
-        const blogRes = await fetch('/api/cms/articles');
-        if (blogRes.ok) {
-          const data = await blogRes.json();
-          setArticles(data);
+        const firestoreArticles = await getBlogArticlesFromFirestore();
+        if (firestoreArticles && firestoreArticles.length > 0) {
+          const { merged } = mergeWithDefaultArticles(firestoreArticles);
+          setArticles(merged);
+        } else {
+          const blogRes = await fetch('/api/cms/articles');
+          if (blogRes.ok) {
+            const data = await blogRes.json();
+            const { merged } = mergeWithDefaultArticles(data);
+            setArticles(merged);
+          }
         }
       } catch (e) {
         console.warn('Could not sync articles from server in CMS panel', e);
       }
 
       try {
-        const siteRes = await fetch('/api/cms/site');
-        if (siteRes.ok) {
-          const data = await siteRes.json();
-          setSiteText(data);
+        const firestoreSite = await getSiteContentFromFirestore();
+        if (firestoreSite) {
+          setSiteText(firestoreSite);
+        } else {
+          const siteRes = await fetch('/api/cms/site');
+          if (siteRes.ok) {
+            const data = await siteRes.json();
+            setSiteText(data);
+          }
         }
       } catch (e) {
         console.warn('Could not sync site text from server in CMS panel', e);
@@ -769,11 +766,11 @@ export default function AdminPanel({ onClose, onRefreshBlog, onRefreshSite }: Ad
     const topicPrompt = customTopic ? `特別テーマ・要望:「${customTopic}」` : "テーマは自由（未経験者向け、給料システム、身バレ対策などからバランスよく選んでください）";
     const requestedCategory = category || "all";
 
-    const singlePrompt = `あなたは飛田新地の女性向けサポート＆求人サイト「飛田新地求人」のプロの編集者です。
+    const singlePrompt = `あなたは飛田新地の女性向けサポート＆求人サイト「飛田ガールズ」のプロの編集者です。
 求職中の20代女性（未経験者が多い）が抱く、不安や疑問（身バレ対策、安全面、給料システム、実際の仕事の流れ、体入（体験入店）、生活・働き方など）を優しく丁寧に解消し、一歩踏み出す安心感を与える極めて高品質なコラム記事を日本語で作成してください。
 
 今回は、全リクエストのうち「${index + 1}番目」のコラム記事を1件だけ生成してください。
-${requestedCategory !== "all" ? `カテゴリーは必ず「${requestedCategory}」にしてください。` : "カテゴリーは 'beginner', 'salary', 'security', 'lifestyle', 'onboarding' の中から適したものを1つ選択してください。"}
+${requestedCategory !== "all" ? `カテゴリーは必ず「${requestedCategory}」にしてください。` : "カテゴリーは 'job', 'salary', 'beginner', 'experienced', 'interview', 'workstyle', 'shops', 'dorm', 'safety', 'beauty', 'faq' の中から適したものを1つ選択してください。"}
 ${topicPrompt}
 
 記事は、以下のJSONスキーマに従った完全な1つのオブジェクトである必要があります。
@@ -784,8 +781,8 @@ JSONスキーマ：
 {
   "title": "読者の目を惹く魅力的なコラムタイトル（30〜50文字程度。例：【身バレ防止】飛田新地で親や友達にバレずに働くための4つの鉄則）",
   "slug": "記事のタイトルを簡潔に英訳・ローマ字にし、半角小文字の英数字とハイフンのみで構成したURLスラッグ。末尾にランダムな文字列や日付は含めず、タイトルに即した意味のある英単語（3〜5単語程度）にしてください。（例：タイトルが「【身バレ防止】親や友達にバレずに働く4つの鉄則」なら「tobitashinchi-privacy-rules」や「work-without-revealing-identity」など）",
-  "category": "'beginner' | 'salary' | 'security' | 'lifestyle' | 'onboarding' のいずれか1つ",
-  "categoryLabel": "カテゴリーに応じた和名（例：未経験者向け、給与・待遇、安心・身バレ対策、生活・働き方、面接・お仕事の流れ）",
+  "category": "'job' | 'salary' | 'beginner' | 'experienced' | 'interview' | 'workstyle' | 'shops' | 'dorm' | 'safety' | 'beauty' | 'faq' のいずれか1つ",
+  "categoryLabel": "カテゴリーに応じた和名（仕事内容、給料・待遇、未経験、経験者、応募・面接、働き方、お店選び、寮・出稼ぎ、身バレ・安全、その他、FAQ）",
   "summary": "一覧ページで表示される、記事の概要を2文程度で魅力的にまとめた紹介文",
   "author": {
     "name": "さくら または ひまり または ゆい などの女性サポートスタッフ名、またはマネージャー木村",
@@ -1066,6 +1063,7 @@ JSONスキーマ：
       "/src/assets/images/premium_women_friends_illust_1783983040476.jpg",
       "/src/assets/images/test_illustration_1783978015138.jpg",
       "/src/assets/images/tobita_advisor_avatar_1782370695372.jpg",
+      "/src/assets/images/sakura_advisor_portrait_1788920514818.jpg",
       "/src/assets/images/tobita_cast_one_1781787976936.jpg",
       "/src/assets/images/tobita_cast_one_real_1782374824918.jpg",
       "/src/assets/images/tobita_cast_three_1781788006133.jpg",
@@ -1354,7 +1352,7 @@ export interface BlogArticle {
   id: string;
   title: string;
   slug: string;
-  category: 'beginner' | 'salary' | 'security' | 'lifestyle' | 'onboarding';
+  category: 'job' | 'salary' | 'beginner' | 'experienced' | 'interview' | 'workstyle' | 'shops' | 'dorm' | 'safety' | 'beauty' | 'faq';
   categoryLabel: string;
   publishedAt: string;
   readTime: string;
@@ -1377,11 +1375,17 @@ export interface BlogArticle {
 
 export const BLOG_CATEGORIES = [
   { id: 'all', label: 'すべて' },
-  { id: 'beginner', label: '未経験者向け' },
-  { id: 'salary', label: '給与・待遇' },
-  { id: 'security', label: '安心・身バレ対策' },
-  { id: 'lifestyle', label: '生活・働き方' },
-  { id: 'onboarding', label: '面接・お仕事の流れ' }
+  { id: 'job', label: '仕事内容' },
+  { id: 'salary', label: '給料・待遇' },
+  { id: 'beginner', label: '未経験' },
+  { id: 'experienced', label: '経験者' },
+  { id: 'interview', label: '応募・面接' },
+  { id: 'workstyle', label: '働き方' },
+  { id: 'shops', label: 'お店選び' },
+  { id: 'dorm', label: '寮・出稼ぎ' },
+  { id: 'safety', label: '身バレ・安全' },
+  { id: 'beauty', label: 'その他' },
+  { id: 'faq', label: 'FAQ' }
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = ${JSON.stringify(articles, null, 2)};
@@ -1579,11 +1583,17 @@ export function saveArticles(articles: BlogArticle[]) {
                   onChange={(e) => setCategory(e.target.value as any)}
                   className="w-full px-4 py-2 bg-surface border border-outline-variant rounded-2xl focus:outline-none focus:ring-1 focus:ring-secondary focus:border-secondary text-sm"
                 >
-                  <option value="beginner">未経験者向け</option>
-                  <option value="salary">給与・待遇</option>
-                  <option value="security">安心・身バレ対策</option>
-                  <option value="lifestyle">生活・働き方</option>
-                  <option value="onboarding">面接・お仕事の流れ</option>
+                  <option value="job">仕事内容</option>
+                  <option value="salary">給料・待遇</option>
+                  <option value="beginner">未経験</option>
+                  <option value="experienced">経験者</option>
+                  <option value="interview">応募・面接</option>
+                  <option value="workstyle">働き方</option>
+                  <option value="shops">お店選び</option>
+                  <option value="dorm">寮・出稼ぎ</option>
+                  <option value="safety">身バレ・安全</option>
+                  <option value="beauty">その他</option>
+                  <option value="faq">FAQ</option>
                 </select>
               </div>
 
@@ -1935,7 +1945,7 @@ export function saveArticles(articles: BlogArticle[]) {
                     <BookOpen size={12} />
                     コラム管理システム (CMS)
                   </span>
-                  <h2 className="text-2xl font-bold text-[#2c1a1e] mt-1.5 font-sans">飛田新地求人 コラムダッシュボード</h2>
+                  <h2 className="text-2xl font-bold text-[#2c1a1e] mt-1.5 font-sans">飛田ガールズ コラムダッシュボード</h2>
                   <p className="text-xs text-on-surface-variant mt-1">
                     現在登録されているすべてのコラムをリアルタイムで追加・変更・削除できます。
                   </p>
@@ -1950,25 +1960,6 @@ export function saveArticles(articles: BlogArticle[]) {
                     <RotateCcw size={14} />
                     コラム初期化
                   </button>
-
-                  <div className="flex items-center gap-1.5 bg-gradient-to-r from-pink-500/10 to-rose-500/10 p-1 rounded-2xl border border-pink-200">
-                    <button
-                      onClick={handleCopyRandomUrl}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white text-secondary hover:bg-pink-50 rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-                      title="毎回異なる記事画像・タイトルが表示されるランダムURLを生成してコピー"
-                    >
-                      <Share2 size={13} className="text-secondary" />
-                      {randomShareCopied ? "ランダムURLコピー完了！" : "ランダムURL生成"}
-                    </button>
-                    <button
-                      onClick={handlePostToXRandom}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0f1419] hover:bg-black text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-                      title="X（Twitter）でランダム記事をポスト"
-                    >
-                      <span>𝕏 ポスト</span>
-                    </button>
-                  </div>
-
                   <button
                     onClick={() => setShowCodeExport(true)}
                     className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1 px-4 py-2.5 bg-[#2c1a1e] hover:bg-black text-white rounded-2xl text-xs font-bold transition-all cursor-pointer"
@@ -2163,11 +2154,17 @@ export function saveArticles(articles: BlogArticle[]) {
                                 className="w-full px-4 py-2 bg-white border border-outline-variant rounded-xl focus:outline-none focus:ring-1 focus:ring-secondary text-xs"
                               >
                                 <option value="all">おまかせ (カテゴリーを分散)</option>
-                                <option value="beginner">未経験者向け</option>
-                                <option value="salary">給与・待遇</option>
-                                <option value="security">安心・身バレ対策</option>
-                                <option value="lifestyle">生活・働き方</option>
-                                <option value="onboarding">面接・お仕事の流れ</option>
+                                <option value="job">仕事内容</option>
+                                <option value="salary">給料・待遇</option>
+                                <option value="beginner">未経験</option>
+                                <option value="experienced">経験者</option>
+                                <option value="interview">応募・面接</option>
+                                <option value="workstyle">働き方</option>
+                                <option value="shops">お店選び</option>
+                                <option value="dorm">寮・出稼ぎ</option>
+                                <option value="safety">身バレ・安全</option>
+                                <option value="beauty">その他</option>
+                                <option value="faq">FAQ</option>
                               </select>
                             </div>
 
@@ -2255,7 +2252,7 @@ export function saveArticles(articles: BlogArticle[]) {
                             <span className="text-[10px] text-secondary font-extrabold tracking-wider uppercase">HOW IT WORKS</span>
                             <h4 className="text-xs font-bold text-[#2c1a1e] mt-1">安心安全な自動生成</h4>
                             <p className="text-[10px] text-on-surface-variant mt-1.5 leading-relaxed">
-                              飛田新地求人のコンセプトに基づき、未経験の女性が知りたい情報、ノルマなし、飲酒強要なし、1日体入のメリットなどを自動で盛り込んだSEOに強い記事を作成します。アイキャッチ画像には本番用の厳選イラストを自動でセットします。
+                              飛田ガールズのコンセプトに基づき、未経験の女性が知りたい情報、ノルマなし、飲酒強要なし、1日体入のメリットなどを自動で盛り込んだSEOに強い記事を作成します。アイキャッチ画像には本番用の厳選イラストを自動でセットします。
                             </p>
                           </div>
                           
@@ -2451,6 +2448,42 @@ export function saveArticles(articles: BlogArticle[]) {
 
               {/* Dynamic form based on selected section */}
               <div className="space-y-6" id="site-content-form-fields">
+                {/* サイト最終更新日設定バー */}
+                <div className="bg-rose-50/60 p-4 rounded-2xl border border-rose-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white text-rose-600 flex items-center justify-center shadow-xs border border-rose-100 shrink-0">
+                      <CalendarCheck size={16} />
+                    </div>
+                    <div>
+                      <span className="block text-xs font-black text-rose-800">サイト最終更新日（フッターに表示）</span>
+                      <span className="text-[11px] text-zinc-500 font-mono">
+                        現在の設定: <strong className="text-zinc-800 font-bold">{siteText.lastUpdated || '2026年10月19日'}</strong>
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={siteText.lastUpdated || '2026年10月19日'}
+                      onChange={(e) => setSiteText(prev => ({ ...prev, lastUpdated: e.target.value }))}
+                      className="px-3 py-1.5 bg-white border border-rose-200 rounded-xl text-xs font-mono font-bold text-zinc-800 w-36 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                      placeholder="例: 2026年10月19日"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const now = new Date();
+                        const todayJp = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+                        setSiteText(prev => ({ ...prev, lastUpdated: todayJp }));
+                        showAlert(`最終更新日を「${todayJp}」に設定しました。「サイト文章を保存」を押して確定してください。`);
+                      }}
+                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      今日の日付にする
+                    </button>
+                  </div>
+                </div>
+
                 {activeSiteSection === 'hero' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
@@ -2505,7 +2538,7 @@ export function saveArticles(articles: BlogArticle[]) {
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-on-surface-variant mb-1">説明文 3行目（シミュレータ誘導）</label>
+                        <label className="block text-[11px] font-bold text-on-surface-variant mb-1">説明文 3行目</label>
                         <input
                           type="text"
                           value={siteText.hero.descriptionLine3}
