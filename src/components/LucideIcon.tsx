@@ -1,30 +1,93 @@
-import React from 'react';
-import * as LucideIcons from 'lucide-react';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { 
+  Heart, 
+  MessageSquare, 
+  MessageCircle, 
+  Baby, 
+  ShieldAlert, 
+  EyeOff, 
+  Store, 
+  Coins, 
+  MapPin, 
+  Award, 
+  Headphones, 
+  Users, 
+  HandHeart, 
+  ChevronDown, 
+  ChevronUp, 
+  Phone, 
+  Mail, 
+  Clock, 
+  Home, 
+  PiggyBank, 
+  Sparkles, 
+  Banknote,
+  Briefcase,
+  Calendar,
+  CheckCircle,
+  Menu,
+  X,
+  Compass,
+  Check,
+  AlertCircle,
+  Shuffle,
+  RefreshCw,
+  UserCheck,
+  CameraOff,
+  ShieldCheck
+} from 'lucide-react';
+
+const iconMap = {
+  Heart,
+  MessageSquare,
+  MessageCircle,
+  Baby,
+  ShieldAlert,
+  EyeOff,
+  Store,
+  Coins,
+  MapPin,
+  Award,
+  Headphones,
+  Users,
+  HandHeart,
+  ChevronDown,
+  ChevronUp,
+  Phone,
+  Mail,
+  Clock,
+  Home,
+  PiggyBank,
+  Sparkles,
+  Banknote,
+  Briefcase,
+  Calendar,
+  CheckCircle,
+  Menu,
+  X,
+  Compass,
+  Check,
+  AlertCircle,
+  Shuffle,
+  RefreshCw,
+  UserCheck,
+  CameraOff,
+  ShieldCheck
+};
+
+export type IconName = keyof typeof iconMap;
 
 interface LucideIconProps {
   name: string;
-  size?: number | string;
   className?: string;
-  color?: string;
-  strokeWidth?: number;
-  [key: string]: any;
+  size?: number;
 }
 
-export default function LucideIcon({ 
-  name, 
-  size = 16, 
-  className = '', 
-  color, 
-  strokeWidth = 2, 
-  ...rest 
-}: LucideIconProps) {
-  const Component = (LucideIcons as any)[name] || 
-    (LucideIcons as any)[name?.charAt(0).toUpperCase() + name?.slice(1)] || 
-    LucideIcons.Sparkles;
-
-  if (!Component) {
-    return null;
-  }
-
-  return <Component size={size} className={className} color={color} strokeWidth={strokeWidth} {...rest} />;
+export default function LucideIcon({ name, className = '', size = 24 }: LucideIconProps) {
+  const IconComponent = iconMap[name as IconName] || Sparkles;
+  return <IconComponent className={className} size={size} />;
 }

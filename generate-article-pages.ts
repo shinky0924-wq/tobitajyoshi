@@ -85,13 +85,13 @@ export function injectMetaIntoHtml(baseHtml: string, meta: {
   return html;
 }
 
-export function toAbsoluteImageUrl(imagePath: string, domain = 'https://tobitashinchi-recruit.com'): string {
+export function toAbsoluteImageUrl(imagePath: string, domain = 'https://tobitashinchi.pages.dev'): string {
   if (!imagePath) {
     return `${domain}/images/japanese_hero_banner.jpg`;
   }
   let clean = imagePath.trim();
-  if (clean.includes('tobitashinchi.pages.dev')) {
-    clean = clean.replace(/https?:\/\/tobitashinchi\.pages\.dev/g, domain);
+  if (clean.includes('tobitashinchi-recruit.com')) {
+    clean = clean.replace(/https?:\/\/tobitashinchi-recruit\.com/g, domain);
   }
   let fullUrl = '';
   if (clean.startsWith('http://') || clean.startsWith('https://')) {
@@ -108,8 +108,8 @@ async function main() {
   const rootDir = process.cwd();
   const distDir = path.join(rootDir, 'dist');
   const articlesFile = path.join(rootDir, 'data', 'blogArticles.json');
-  // Default to custom domain tobitashinchi-recruit.com
-  const baseDomain = process.env.DEPLOY_DOMAIN || 'https://tobitashinchi-recruit.com';
+  // Default to tobitashinchi.pages.dev where Cloudflare Pages hosts the images
+  const baseDomain = process.env.DEPLOY_DOMAIN || 'https://tobitashinchi.pages.dev';
 
   if (!fs.existsSync(distDir)) {
     console.warn('⚠️ dist directory not found. Please run vite build first.');

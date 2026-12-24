@@ -1,101 +1,31 @@
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { BLOG_CATEGORIES, BlogArticle, getValidArticleEyeCatch, getAuthorProfile } from '../blogData';
+import { BLOG_CATEGORIES, BlogArticle, getValidArticleEyeCatch } from '../blogData';
 import { ArticleCardImage } from './ArticleCardImage';
-import { BookOpen, Calendar, Clock, Search, ArrowLeft, Tag, MessageCircle, ChevronRight, ChevronLeft, Sparkles, Send, ShieldCheck, HeartHandshake, CheckCircle2, RefreshCw } from 'lucide-react';
-import LucideIcon from './LucideIcon';
-
-function AvatarDisplay({
-  avatar,
-  name,
-  className = 'w-8 h-8 rounded-full',
-  textClassName = 'text-sm',
-}: {
-  avatar?: string;
-  name?: string;
-  className?: string;
-  textClassName?: string;
-}) {
-  const isImage = avatar && (
-    avatar.startsWith('/') ||
-    avatar.startsWith('http') ||
-    avatar.includes('.jpg') ||
-    avatar.includes('.png') ||
-    avatar.includes('.webp') ||
-    avatar.includes('.svg')
-  );
-
-  if (isImage) {
-    return (
-      <img
-        src={avatar}
-        alt={name || '監修スタッフ'}
-        className={`${className} object-cover border border-rose-100 bg-rose-50`}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={(e) => {
-          const target = e.currentTarget;
-          target.style.display = 'none';
-          if (target.parentElement && !target.parentElement.querySelector('.avatar-fallback')) {
-            const fallback = document.createElement('span');
-            fallback.className = `avatar-fallback ${className} flex items-center justify-center bg-rose-50 border border-rose-100 ${textClassName}`;
-            fallback.textContent = '👩‍💼';
-            target.parentElement.appendChild(fallback);
-          }
-        }}
-      />
-    );
-  }
-
-  return (
-    <span className={`${className} bg-rose-50 border border-rose-100 flex items-center justify-center ${textClassName}`}>
-      {avatar || '👩‍💼'}
-    </span>
-  );
-}
+import { BookOpen, Calendar, Clock, Search, ArrowLeft, Tag, MessageCircle, ChevronRight, ChevronLeft, Sparkles, Send, ShieldCheck, HeartHandshake } from 'lucide-react';
 
 interface BlogSectionProps {
   articles: BlogArticle[];
   selectedSlug: string | null;
-  initialCategory?: string | null;
   onSelectSlug: (slug: string | null) => void;
   onCtaclick: () => void;
   onInjectedScroll: (message: string) => void;
   onSimulatorClick: () => void;
-  onNavigateAbout?: () => void;
 }
 
-export default function BlogSection({
-  articles,
-  selectedSlug,
-  initialCategory,
-  onSelectSlug,
-  onCtaclick,
-  onInjectedScroll,
-  onSimulatorClick,
-  onNavigateAbout
-}: BlogSectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
+export default function BlogSection({ articles, selectedSlug, onSelectSlug, onCtaclick, onInjectedScroll, onSimulatorClick }: BlogSectionProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<'newest' | 'id'>('newest');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const ARTICLES_PER_PAGE = 9;
-
-  // Sync when initialCategory prop changes
-  useEffect(() => {
-    if (initialCategory && initialCategory !== 'all') {
-      setSelectedCategory(initialCategory);
-    }
-  }, [initialCategory]);
 
   const isLoading = useMemo(() => {
     return !!selectedSlug && articles.length === 0;
   }, [selectedSlug, articles]);
 
-  // Filter & Search & Sort articles
+  // Filter & Search articles
   const filteredArticles = useMemo(() => {
-    const list = articles.filter((article) => {
+    return articles.filter((article) => {
       const matchesCategory = selectedCategory === 'all' || article.category === selectedCategory;
       const matchesSearch = 
         article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -103,26 +33,12 @@ export default function BlogSection({
         article.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesSearch;
     });
-
-    if (sortOrder === 'newest') {
-      return [...list].sort((a, b) => {
-        const idA = parseInt(a.id, 10) || 0;
-        const idB = parseInt(b.id, 10) || 0;
-        return idB - idA;
-      });
-    }
-
-    return [...list].sort((a, b) => {
-      const idA = parseInt(a.id, 10) || 0;
-      const idB = parseInt(b.id, 10) || 0;
-      return idA - idB;
-    });
-  }, [articles, selectedCategory, searchQuery, sortOrder]);
+  }, [articles, selectedCategory, searchQuery]);
 
   // Reset page when filter or search changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedCategory, searchQuery, sortOrder]);
+  }, [selectedCategory, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredArticles.length / ARTICLES_PER_PAGE));
   const paginatedArticles = useMemo(() => {
@@ -145,212 +61,68 @@ export default function BlogSection({
     return articles.find(a => a.slug === selectedSlug) || null;
   }, [articles, selectedSlug]);
 
-  const currentAuthorProfile = useMemo(() => {
-    if (!currentArticle) return null;
-    return getAuthorProfile(currentArticle.author);
-  }, [currentArticle]);
-
-  // Dynamically update document title, description, canonical and JSON-LD for SEO based on the active article
+  // Dynamically update document title and OGP/Twitter meta tags based on the active article
   useEffect(() => {
-    let jsonLdScript = document.getElementById('article-jsonld') as HTMLScriptElement | null;
-    const canonicalLink = document.querySelector('link[rel="canonical"]');
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    const ogImage = document.querySelector('meta[property="og:image"]');
+    if (typeof document === 'undefined') return;
 
     if (currentArticle) {
-      const pageTitle = `${currentArticle.title}｜飛田新地求人 飛田ガールズ`;
+      const pageTitle = `${currentArticle.title} | 飛田新地求人`;
       document.title = pageTitle;
-      const articleUrl = `https://tobitashinchi-recruit.com/blog/${currentArticle.slug}`;
 
-      const setMetaTag = (selector: string, attr: string, value: string, createAttr?: { key: string; val: string }) => {
-        let el = document.querySelector(selector);
-        if (!el && createAttr) {
-          el = document.createElement('meta');
-          el.setAttribute(createAttr.key, createAttr.val);
-          document.head.appendChild(el);
-        }
-        if (el) {
-          el.setAttribute(attr, value);
-        }
-      };
-
-      const imgFname = currentArticle.eyeCatch ? currentArticle.eyeCatch.split('/').pop()?.split('?')[0] : '';
-      const fullImgUrl = currentArticle.eyeCatch
-        ? (currentArticle.eyeCatch.startsWith('http') ? currentArticle.eyeCatch : `https://tobitashinchi-recruit.com/images/${imgFname}`)
-        : 'https://tobitashinchi-recruit.com/images/col_beginner_guide_art_1787803245812.jpg';
-
-      setMetaTag('meta[name="description"]', 'content', currentArticle.summary, { key: 'name', val: 'description' });
-      if (canonicalLink) {
-        canonicalLink.setAttribute('href', articleUrl);
-      }
-      setMetaTag('meta[property="og:url"]', 'content', articleUrl, { key: 'property', val: 'og:url' });
-      setMetaTag('meta[property="og:title"]', 'content', pageTitle, { key: 'property', val: 'og:title' });
-      setMetaTag('meta[property="og:description"]', 'content', currentArticle.summary, { key: 'property', val: 'og:description' });
-      setMetaTag('meta[property="og:type"]', 'content', 'article', { key: 'property', val: 'og:type' });
-      setMetaTag('meta[property="og:image"]', 'content', fullImgUrl, { key: 'property', val: 'og:image' });
-      setMetaTag('meta[property="og:image:alt"]', 'content', currentArticle.title, { key: 'property', val: 'og:image:alt' });
-
-      setMetaTag('meta[name="twitter:card"]', 'content', 'summary_large_image', { key: 'name', val: 'twitter:card' });
-      setMetaTag('meta[name="twitter:title"]', 'content', pageTitle, { key: 'name', val: 'twitter:title' });
-      setMetaTag('meta[name="twitter:description"]', 'content', currentArticle.summary, { key: 'name', val: 'twitter:description' });
-      setMetaTag('meta[name="twitter:image"]', 'content', fullImgUrl, { key: 'name', val: 'twitter:image' });
-      setMetaTag('meta[name="twitter:image:alt"]', 'content', currentArticle.title, { key: 'name', val: 'twitter:image:alt' });
-
-      // Add or update comprehensive JSON-LD (Article + BreadcrumbList + FAQPage for SEO & LLMs)
-      if (!jsonLdScript) {
-        jsonLdScript = document.createElement('script');
-        jsonLdScript.id = 'article-jsonld';
-        jsonLdScript.type = 'application/ld+json';
-        document.head.appendChild(jsonLdScript);
-      }
-
-      const graphItems: any[] = [
-        {
-          "@type": "BlogPosting",
-          "@id": `${articleUrl}#article`,
-          "isPartOf": {
-            "@type": "WebSite",
-            "@id": "https://tobitashinchi-recruit.com/#website",
-            "name": "飛田ガールズ",
-            "url": "https://tobitashinchi-recruit.com/"
-          },
-          "headline": currentArticle.title,
-          "description": currentArticle.summary,
-          "image": fullImgUrl,
-          "datePublished": currentArticle.publishedAt ? currentArticle.publishedAt.replace(/\./g, '-') : '2026-07-01',
-          "dateModified": "2026-09-05",
-          "articleSection": currentArticle.categoryLabel,
-          "keywords": (currentArticle.tags || []).join(', '),
-          "inLanguage": "ja-JP",
-          "author": {
-            "@type": "Person",
-            "name": currentAuthorProfile?.name || currentArticle.author?.name || "さくら",
-            "jobTitle": currentAuthorProfile?.role || currentArticle.author?.role || "女性サポートスタッフ",
-            "description": currentAuthorProfile?.bio || undefined
-          },
-          "reviewedBy": {
-            "@type": "Organization",
-            "name": "飛田新地ガールズ求人サポートスタッフ",
-            "url": "https://tobitashinchi-recruit.com/about"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "飛田ガールズ",
-            "url": "https://tobitashinchi-recruit.com",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://tobitashinchi-recruit.com/favicon.svg"
-            }
-          },
-          "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": articleUrl
-          }
-        },
-        {
-          "@type": "BreadcrumbList",
-          "@id": `${articleUrl}#breadcrumb`,
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "トップ",
-              "item": "https://tobitashinchi-recruit.com/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "お仕事コラム",
-              "item": "https://tobitashinchi-recruit.com/blog"
-            },
-            {
-              "@type": "ListItem",
-              "position": 3,
-              "name": currentArticle.title,
-              "item": articleUrl
-            }
-          ]
-        }
-      ];
-
-      // Extract Q&A blocks to generate FAQPage Schema for Google Rich Snippets and AI search
-      const qnaBlocks = (currentArticle.content || []).filter(b => b.type === 'qna' && b.question && (b.answer || b.text));
-      if (qnaBlocks.length > 0) {
-        graphItems.push({
-          "@type": "FAQPage",
-          "@id": `${articleUrl}#faq`,
-          "mainEntity": qnaBlocks.map(q => ({
-            "@type": "Question",
-            "name": q.question,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": q.answer || q.text || ""
-            }
-          }))
-        });
-      }
-
-      const fullStructuredData = {
-        "@context": "https://schema.org",
-        "@graph": graphItems
-      };
-      jsonLdScript.textContent = JSON.stringify(fullStructuredData);
-
-    } else if (selectedSlug) {
-      // 404 state: Slug specified but article does not exist
-      document.title = 'お探しの記事が見つかりませんでした (404) | 飛田ガールズ';
-      const metaRobots = document.querySelector('meta[name="robots"]');
-      if (metaRobots) {
-        metaRobots.setAttribute('content', 'noindex, nofollow');
-      }
-      if (canonicalLink) {
-        canonicalLink.removeAttribute('href');
-      }
-      if (jsonLdScript) {
-        jsonLdScript.remove();
-      }
-    } else {
-      const defaultTitle = '飛田新地お仕事コラム・給与・面接ガイド一覧｜飛田ガールズ【公式】';
-      const defaultDesc = '飛田新地のお仕事、給料システム、面接・体入の流れ、寮生活、安全対策など、現場の女性スタッフによる役立つ最新コラム一覧。';
-      const defaultUrl = 'https://tobitashinchi-recruit.com/blog';
-      const defaultImg = 'https://tobitashinchi-recruit.com/images/tobita_dream_hero_banner_1782557055526.jpg';
-
-      document.title = defaultTitle;
-      const metaRobots = document.querySelector('meta[name="robots"]');
-      if (metaRobots) {
-        metaRobots.setAttribute('content', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
-      }
       const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute('content', defaultDesc);
-      }
-      if (canonicalLink) {
-        canonicalLink.setAttribute('href', defaultUrl);
-      }
-      if (ogUrl) ogUrl.setAttribute('content', defaultUrl);
-      if (ogTitle) ogTitle.setAttribute('content', defaultTitle);
-      if (ogDesc) ogDesc.setAttribute('content', defaultDesc);
-      if (ogImage) ogImage.setAttribute('content', defaultImg);
+      if (metaDesc) metaDesc.setAttribute('content', currentArticle.summary);
+
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', currentArticle.summary);
+
+      const origin = typeof window !== 'undefined' ? (window.location.hostname.includes('localhost') ? 'https://tobitashinchi.pages.dev' : window.location.origin) : 'https://tobitashinchi.pages.dev';
+      const cleanPath = currentArticle.eyeCatch ? (currentArticle.eyeCatch.startsWith('/') ? currentArticle.eyeCatch : `/${currentArticle.eyeCatch}`) : '/images/japanese_hero_banner.jpg';
+      const fullImageUrl = cleanPath.startsWith('http') ? cleanPath : `${origin}${cleanPath}`;
+
+      const ogImage = document.querySelector('meta[property="og:image"]');
+      if (ogImage) ogImage.setAttribute('content', fullImageUrl);
+
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute('content', `${origin}/blog/${currentArticle.slug}`);
+
+      const twTitle = document.querySelector('meta[name="twitter:title"]');
+      if (twTitle) twTitle.setAttribute('content', pageTitle);
+
+      const twDesc = document.querySelector('meta[name="twitter:description"]');
+      if (twDesc) twDesc.setAttribute('content', currentArticle.summary);
+
+      const twImage = document.querySelector('meta[name="twitter:image"]');
+      if (twImage) twImage.setAttribute('content', fullImageUrl);
 
       const twCard = document.querySelector('meta[name="twitter:card"]');
       if (twCard) twCard.setAttribute('content', 'summary_large_image');
-      const twTitle = document.querySelector('meta[name="twitter:title"]');
-      if (twTitle) twTitle.setAttribute('content', defaultTitle);
-      const twDesc = document.querySelector('meta[name="twitter:description"]');
-      if (twDesc) twDesc.setAttribute('content', defaultDesc);
-      const twImg = document.querySelector('meta[name="twitter:image"]');
-      if (twImg) twImg.setAttribute('content', defaultImg);
+    } else {
+      const defaultTitle = '飛田新地求人、飛田新地バイトなら【飛田新地求人】女の子のためのサイト・高収入募集';
+      const defaultDesc = '【飛田新地求人の公式窓口】飛田新地で女の子の求人・お仕事なら「飛田新地求人」。未経験から高収入（日給3万〜8万円）を稼げる料亭直営グループ公式採用。仲介料ゼロ・全額日払い手渡しで安心安全に働けます。24時間いつでもお気軽にご相談・ご応募いただけます。';
+      document.title = defaultTitle;
 
-      const ogType = document.querySelector('meta[property="og:type"]');
-      if (ogType) ogType.setAttribute('content', 'website');
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', defaultDesc);
 
-      if (jsonLdScript) {
-        jsonLdScript.remove();
-      }
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', defaultTitle);
+
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', defaultDesc);
+
+      const origin = typeof window !== 'undefined' ? (window.location.hostname.includes('localhost') ? 'https://tobitashinchi.pages.dev' : window.location.origin) : 'https://tobitashinchi.pages.dev';
+      const defaultImage = `${origin}/images/japanese_hero_banner.jpg`;
+
+      const ogImage = document.querySelector('meta[property="og:image"]');
+      if (ogImage) ogImage.setAttribute('content', defaultImage);
+
+      const twImage = document.querySelector('meta[name="twitter:image"]');
+      if (twImage) twImage.setAttribute('content', defaultImage);
     }
-  }, [currentArticle, selectedSlug]);
+  }, [currentArticle]);
 
   // Back to article list
   const handleBackToList = () => {
@@ -363,141 +135,24 @@ export default function BlogSection({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Smart Related Articles recommendation (based on category, tags overlap, and recency)
-  const relatedArticles = useMemo(() => {
-    if (!currentArticle) return [];
-    const currentTags = new Set(currentArticle.tags || []);
-    
-    const candidates = articles
-      .filter(a => a.slug !== currentArticle.slug)
-      .map(article => {
-        let score = 0;
-        // Same category: +5 points
-        if (article.category === currentArticle.category) {
-          score += 5;
-        }
-        // Common tags: +2 points per matching tag
-        if (article.tags) {
-          for (const t of article.tags) {
-            if (currentTags.has(t)) {
-              score += 2;
-            }
-          }
-        }
-        // New article bonus (recent ID >= 98): +1.5 points
-        const articleId = parseInt(article.id, 10) || 0;
-        if (articleId >= 98) {
-          score += 1.5;
-        }
-        return { article, score };
-      });
-
-    candidates.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      const idA = parseInt(a.article.id, 10) || 0;
-      const idB = parseInt(b.article.id, 10) || 0;
-      return idB - idA;
-    });
-
-    return candidates.slice(0, 3).map(c => c.article);
-  }, [articles, currentArticle]);
-
   const handleCtaInArticle = (articleTitle: string) => {
     onInjectedScroll(`コラム「${articleTitle}」を読みました。求人について詳しく話を聞きたいです！`);
-  };
-
-  const renderFormattedText = (text: string) => {
-    if (!text) return null;
-    const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    const elements: React.ReactNode[] = [];
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
-
-    while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        elements.push(text.substring(lastIndex, match.index));
-      }
-      const label = match[1];
-      const url = match[2];
-      if (url.startsWith('/blog/')) {
-        const targetSlug = url.replace('/blog/', '');
-        elements.push(
-          <button
-            key={match.index}
-            onClick={(e) => {
-              e.preventDefault();
-              handleSelectArticle(targetSlug);
-            }}
-            className="text-secondary font-bold hover:underline inline-flex items-center gap-0.5 cursor-pointer text-left"
-          >
-            <span>{label}</span>
-            <ChevronRight size={14} className="inline-block shrink-0" />
-          </button>
-        );
-      } else if (url.startsWith('#')) {
-        elements.push(
-          <button
-            key={match.index}
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.getElementById(url.substring(1));
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="text-secondary font-bold hover:underline inline-flex items-center gap-0.5 cursor-pointer"
-          >
-            <span>{label}</span>
-          </button>
-        );
-      } else {
-        elements.push(
-          <a
-            key={match.index}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-secondary font-bold hover:underline"
-          >
-            {label}
-          </a>
-        );
-      }
-      lastIndex = regex.lastIndex;
-    }
-
-    if (lastIndex < text.length) {
-      elements.push(text.substring(lastIndex));
-    }
-
-    return elements;
   };
 
   // Helper for generating eye-catch gradient colors based on category
   const getCategoryGradient = (category: string) => {
     switch (category) {
-      case 'job': return 'from-emerald-400 to-teal-600';
-      case 'salary': return 'from-amber-400 to-orange-500';
       case 'beginner': return 'from-pink-400 to-rose-500';
-      case 'experienced': return 'from-purple-400 to-indigo-600';
-      case 'interview': return 'from-rose-400 to-pink-600';
-      case 'workstyle': return 'from-blue-400 to-indigo-600';
-      case 'shops': return 'from-indigo-400 to-violet-600';
-      case 'dorm': return 'from-sky-400 to-blue-600';
-      case 'safety': return 'from-cyan-400 to-blue-600';
-      case 'beauty': return 'from-fuchsia-400 to-pink-500';
-      case 'faq': return 'from-orange-400 to-amber-500';
-      // Legacy fallback
-      case 'streets': return 'from-purple-400 to-indigo-600';
-      case 'rules': return 'from-rose-400 to-red-600';
-      case 'hospitality': return 'from-pink-300 to-rose-400';
-      case 'lifestyle': return 'from-fuchsia-400 to-pink-500';
-      case 'security': return 'from-indigo-400 to-blue-600';
-      case 'onboarding': return 'from-cyan-400 to-teal-500';
+      case 'salary': return 'from-amber-400 to-orange-500';
+      case 'security': return 'from-violet-400 to-purple-600';
+      case 'lifestyle': return 'from-teal-400 to-emerald-500';
+      case 'onboarding': return 'from-cyan-400 to-blue-500';
       default: return 'from-pink-400 to-rose-500';
     }
   };
 
   const formatEyeCatchUrl = (url: string) => {
-    if (!url) return '/images/col_beginner_guide_art_1787803245812.jpg';
+    if (!url) return '/images/japanese_hero_banner.jpg';
     if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
     let clean = url.trim();
     if (clean.startsWith('/src/assets/images/')) {
@@ -530,7 +185,7 @@ export default function BlogSection({
             id="blog-list"
           >
             {/* Header / Intro */}
-            <div className="text-center max-w-3xl mx-auto mb-10">
+            <div className="text-center max-w-3xl mx-auto mb-12">
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-secondary mb-3">
                 <BookOpen size={13} />
                 お仕事コラム & ブログ
@@ -546,8 +201,6 @@ export default function BlogSection({
                 飛田新地での働き方、リアルな給与システム、身バレ防止の徹底的な対策、充実の個室寮や託児所補助など、気になるすべての情報を当店女性サポートスタッフが丁寧にお答えします。
               </p>
             </div>
-
-
 
             {/* Controls (Search & Category Filters) */}
             <div className="bg-surface-container rounded-3xl p-6 mb-10 shadow-sm border border-outline-variant">
@@ -566,33 +219,9 @@ export default function BlogSection({
                   />
                 </div>
 
-                {/* Sort & Info summary */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center bg-white p-1 rounded-2xl border border-outline-variant text-xs">
-                    <button
-                      onClick={() => setSortOrder('newest')}
-                      className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
-                        sortOrder === 'newest'
-                          ? 'bg-secondary text-white shadow-xs'
-                          : 'text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      ✨ 新着順
-                    </button>
-                    <button
-                      onClick={() => setSortOrder('id')}
-                      className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
-                        sortOrder === 'id'
-                          ? 'bg-secondary text-white shadow-xs'
-                          : 'text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      📖 番号順
-                    </button>
-                  </div>
-                  <div className="text-xs font-sans text-on-surface-variant bg-white px-3 py-2 rounded-2xl border border-outline-variant">
-                    記事数: <span className="font-bold text-secondary font-mono">{filteredArticles.length}</span> / <span className="font-mono">{articles.length}</span>
-                  </div>
+                {/* Info summary */}
+                <div className="text-xs font-sans text-on-surface-variant bg-white px-3 py-1.5 rounded-full border border-outline-variant">
+                  記事数: <span className="font-bold text-secondary font-mono">{filteredArticles.length}</span> / <span className="font-mono">{articles.length}</span>
                 </div>
               </div>
 
@@ -602,14 +231,13 @@ export default function BlogSection({
                   <button
                     key={category.id}
                     onClick={() => setSelectedCategory(category.id)}
-                    className={`px-3.5 py-2 rounded-2xl text-xs md:text-sm font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-4 py-2 rounded-2xl text-xs md:text-sm font-medium transition-all cursor-pointer ${
                       selectedCategory === category.id
-                        ? 'bg-secondary text-white shadow-sm shadow-secondary/25 scale-102 font-bold'
+                        ? 'bg-secondary text-white shadow-sm shadow-secondary/25 scale-102'
                         : 'bg-white hover:bg-rose-50 text-on-surface border border-outline-variant'
                     }`}
                   >
-                    {category.emoji && <span>{category.emoji}</span>}
-                    <span>{category.label}</span>
+                    {category.label}
                   </button>
                 ))}
               </div>
@@ -626,10 +254,10 @@ export default function BlogSection({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.3) }}
                       onClick={() => handleSelectArticle(article.slug)}
-                      className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-outline-variant shadow-sm hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer relative"
+                      className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-outline-variant shadow-sm hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer"
                     >
                       {/* Eyecatch Image */}
-                      <div className="relative h-48 bg-rose-50/50 flex items-center justify-center overflow-hidden">
+                      <div className="relative aspect-[16/9] w-full bg-rose-50/50 flex items-center justify-center overflow-hidden">
                         <ArticleCardImage
                           src={getValidArticleEyeCatch(article)}
                           alt={article.title}
@@ -637,19 +265,14 @@ export default function BlogSection({
                           categoryLabel={article.categoryLabel}
                           className="w-full h-full"
                         />
-                        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-semibold text-secondary shadow-xs z-10">
-                          {article.categoryLabel}
-                        </div>
-                        {parseInt(article.id, 10) >= 98 && (
-                          <div className="absolute top-4 right-4 bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-md tracking-wider flex items-center gap-1 animate-pulse z-10">
-                            <Sparkles size={11} /> NEW
-                          </div>
-                        )}
                       </div>
 
                       {/* Meta & Title */}
                       <div className="flex-grow p-6 flex flex-col">
-                        <div className="flex items-center gap-4 text-xs text-on-surface-variant font-sans mb-3">
+                        <div className="flex items-center gap-3 text-xs text-on-surface-variant font-sans mb-3">
+                          <span className="bg-rose-50 text-secondary border border-rose-100 font-semibold px-2.5 py-0.5 rounded-full text-[11px]">
+                            {article.categoryLabel}
+                          </span>
                           <span className="flex items-center gap-1">
                             <Calendar size={13} />
                             <span className="font-mono">{(article.publishedAt || '').replace(/-/g, '.')}</span>
@@ -680,12 +303,9 @@ export default function BlogSection({
                         {/* Author */}
                         <div className="mt-6 pt-4 border-t border-rose-50 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <AvatarDisplay
-                              avatar={article.author?.avatar}
-                              name={article.author?.name}
-                              className="w-7 h-7 rounded-full shrink-0"
-                              textClassName="text-sm"
-                            />
+                            <span className="text-xl w-7 h-7 bg-rose-50 rounded-full flex items-center justify-center border border-rose-100">
+                              {article.author?.avatar || '👩‍💼'}
+                            </span>
                             <div>
                               <p className="text-xs font-semibold text-on-surface leading-none">{article.author?.name || 'スタッフ'}</p>
                               <p className="text-[10px] text-on-surface-variant mt-0.5 leading-none">{article.author?.role || 'サポートスタッフ'}</p>
@@ -837,7 +457,7 @@ export default function BlogSection({
             </button>
 
             {/* Eyecatch hero */}
-            <div className="h-56 md:h-72 rounded-4xl bg-rose-50/50 flex flex-col items-center justify-center relative overflow-hidden shadow-xs border border-outline-variant">
+            <div className="aspect-[16/9] md:aspect-[1.91/1] w-full rounded-4xl bg-rose-50/50 flex flex-col items-center justify-center relative overflow-hidden shadow-xs border border-outline-variant">
               <ArticleCardImage
                 src={getValidArticleEyeCatch(currentArticle!)}
                 alt={currentArticle!.title}
@@ -846,21 +466,14 @@ export default function BlogSection({
                 className="w-full h-full"
                 isDetailHero={true}
               />
-              <div className="absolute top-6 left-6 bg-white/95 backdrop-blur-xs px-3.5 py-1.5 rounded-full text-xs font-bold text-secondary shadow-xs z-10">
-                {currentArticle!.categoryLabel}
-              </div>
             </div>
 
             {/* Article Header info */}
             <div className="mt-8 border-b border-rose-100 pb-6">
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-sans text-on-surface-variant mb-4">
+              <div className="flex items-center gap-4 text-xs font-sans text-on-surface-variant mb-4">
                 <span className="flex items-center gap-1 bg-surface-container px-2.5 py-1 rounded-lg">
                   <Calendar size={13} />
-                  <span>公開：<span className="font-mono">{(currentArticle!.publishedAt || '').replace(/-/g, '.')}</span></span>
-                </span>
-                <span className="flex items-center gap-1 bg-rose-50 border border-rose-200 text-rose-800 px-2.5 py-1 rounded-lg font-semibold">
-                  <RefreshCw size={12} className="text-secondary" />
-                  <span>最終更新：<span className="font-mono">2026/09/05</span></span>
+                  <span className="font-mono">{(currentArticle!.publishedAt || '').replace(/-/g, '.')}</span>
                 </span>
                 <span className="flex items-center gap-1 bg-surface-container px-2.5 py-1 rounded-lg">
                   <Clock size={13} />
@@ -872,105 +485,31 @@ export default function BlogSection({
                 {currentArticle!.title}
               </h1>
 
-              {/* Author & Editorial Credibility Card (E-E-A-T Guarantee) */}
-              <div className="mt-6 p-5 bg-gradient-to-br from-rose-50/80 via-white to-pink-50/60 rounded-3xl border border-rose-200 shadow-xs">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="relative shrink-0">
-                      <AvatarDisplay
-                        avatar={currentAuthorProfile?.avatar}
-                        name={currentAuthorProfile?.name}
-                        className="w-12 h-12 rounded-2xl shadow-xs"
-                        textClassName="text-2xl"
-                      />
-                      <div className="absolute -bottom-1 -right-1 bg-secondary text-white p-1 rounded-full text-[9px] shadow-xs" title="女性スタッフ公認監修">
-                        <CheckCircle2 size={10} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-[11px] font-bold text-secondary bg-rose-100/90 px-2.5 py-0.5 rounded-full">
-                          監修：飛田新地ガールズ求人サポートスタッフ
-                        </span>
-                        <span className="text-[10px] font-bold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full">
-                          現場スタッフ確認済み
-                        </span>
-                      </div>
-                      <div className="text-sm sm:text-base font-bold text-[#2c1a1e] flex flex-wrap items-center gap-1.5">
-                        <span>執筆：{currentAuthorProfile?.name || 'さくら'}</span>
-                        <span className="text-xs font-normal text-on-surface-variant">
-                          （{currentAuthorProfile?.role || '料亭直営 女性サポートスタッフ（歴8年）'}）
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-gray-500 font-mono mt-0.5 flex items-center gap-1">
-                        <RefreshCw size={11} className="text-secondary" />
-                        <span>最終更新：2026/09/05（女性スタッフ現場確認済み）</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:items-end gap-1.5 shrink-0 self-stretch sm:self-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-rose-100">
-                    <div className="text-[11px] text-rose-800 bg-white border border-rose-200 px-3 py-1.5 rounded-full font-medium flex items-center justify-center gap-1">
-                      <ShieldCheck size={13} className="text-secondary" />
-                      <span>{currentAuthorProfile?.experienceTag || '女性スタッフ確認済み'}</span>
-                    </div>
-                    {onNavigateAbout && (
-                      <button
-                        onClick={onNavigateAbout}
-                        className="text-[11px] text-secondary hover:text-rose-800 font-bold underline cursor-pointer text-center sm:text-right"
-                      >
-                        運営者情報・お店のご案内について →
-                      </button>
-                    )}
+              {/* Author Card inside detail */}
+              <div className="mt-6 flex items-center justify-between p-4 bg-surface-container rounded-3xl border border-outline-variant">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl w-10 h-10 bg-white rounded-full flex items-center justify-center border border-outline-variant shadow-2xs">
+                    {currentArticle!.author?.avatar || '👩‍💼'}
+                  </span>
+                  <div>
+                    <div className="text-xs text-on-surface-variant">この記事の監修スタッフ</div>
+                    <div className="text-sm font-bold text-on-surface">{currentArticle!.author?.name || 'スタッフ'}</div>
                   </div>
                 </div>
-
-                <div className="mt-3 pt-3 border-t border-rose-100/80 text-xs text-[#5e474c] leading-relaxed flex items-start gap-1.5">
-                  <span className="text-secondary font-bold shrink-0">【執筆・監修者コメント】</span>
-                  <span>
-                    {currentAuthorProfile?.comment || '当グループ直営料亭の求人担当スタッフによる現場情報と実際の募集条件をもとに、法令および組合規約に基づいた事実のみを記載しています。'}
-                  </span>
+                <div className="text-xs text-on-surface-variant bg-white/80 border border-outline-variant px-3 py-1.5 rounded-full">
+                  {currentArticle!.author?.role || 'サポートスタッフ'}
                 </div>
               </div>
-
-
             </div>
 
-            {/* Article Fast Summary Box */}
-            {(currentArticle?.summary || (currentArticle as any)?.description) && (
-              <div className="mt-6 bg-gradient-to-r from-rose-50/90 via-pink-50/70 to-amber-50/60 p-4 sm:p-5 rounded-2xl border border-rose-200/90 shadow-xs">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-secondary text-white text-xs shadow-2xs">
-                    💡
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-secondary tracking-wider font-display">
-                    この記事のポイント（30秒でわかる要点）
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-800 leading-relaxed font-sans font-medium pl-1">
-                  {currentArticle?.summary || (currentArticle as any)?.description}
-                </p>
-                {currentArticle.tags && currentArticle.tags.length > 0 && (
-                  <div className="mt-3 pt-2.5 border-t border-rose-200/60 flex flex-wrap gap-1.5 items-center pl-1">
-                    <span className="text-[10px] text-zinc-400 font-bold">関連テーマ:</span>
-                    {currentArticle.tags.slice(0, 4).map((tag, tIdx) => (
-                      <span key={tIdx} className="text-[10px] text-zinc-600 bg-white/90 px-2 py-0.5 rounded-md border border-rose-100 shadow-2xs">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Article Content Render */}
-            <div className="mt-8 space-y-6 text-[#2c1a1e] text-base md:text-lg leading-relaxed font-sans break-words">
+            <div className="mt-8 space-y-6 text-[#2c1a1e] text-base md:text-lg leading-relaxed font-sans">
               {(currentArticle!.content || []).map((block, idx) => {
                 switch (block.type) {
                   case 'p':
                     return (
                       <p key={idx} className="whitespace-pre-line text-on-surface leading-relaxed py-1">
-                        {renderFormattedText(block.text || '')}
+                        {block.text}
                       </p>
                     );
                   case 'h2':
@@ -994,7 +533,7 @@ export default function BlogSection({
                             <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pink-100 text-secondary text-xs font-bold mt-0.5 shrink-0">
                               {itemIdx + 1}
                             </span>
-                            <span className="text-on-surface-variant leading-relaxed">{renderFormattedText(item)}</span>
+                            <span className="text-on-surface-variant leading-relaxed">{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -1006,8 +545,8 @@ export default function BlogSection({
                           <ShieldCheck size={18} />
                           {block.question}
                         </div>
-                        <div className="p-5 text-sm md:text-base text-on-surface-variant leading-relaxed bg-surface-container-low whitespace-pre-line">
-                          {renderFormattedText(block.answer || block.text || '')}
+                        <div className="p-5 text-sm md:text-base text-on-surface-variant leading-relaxed bg-surface-container-low">
+                          {block.answer || block.text}
                         </div>
                       </div>
                     );
@@ -1019,36 +558,8 @@ export default function BlogSection({
               })}
             </div>
 
-            {/* Article Author Profile & E-E-A-T Editorial Board Footer */}
-            <div className="mt-10 p-6 bg-surface-container-low rounded-3xl border border-outline-variant">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <AvatarDisplay
-                  avatar={currentAuthorProfile?.avatar}
-                  name={currentAuthorProfile?.name}
-                  className="w-14 h-14 rounded-2xl shadow-xs shrink-0"
-                  textClassName="text-3xl"
-                />
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-bold text-secondary bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100">
-                      この記事を書いた人 / 監修
-                    </span>
-                    <span className="text-xs text-on-surface-variant font-medium">
-                      {currentAuthorProfile?.role || '料亭直営 女性サポートスタッフ（歴8年）'}
-                    </span>
-                  </div>
-                  <h4 className="text-base font-bold text-[#2c1a1e]">
-                    {currentAuthorProfile?.name || 'さくら'}
-                  </h4>
-                  <p className="text-xs text-on-surface-variant leading-relaxed mt-1.5">
-                    {currentAuthorProfile?.bio || '飛田新地での女性サポート歴8年。未経験者から出稼ぎ希望者まで、のべ1,000名以上の相談・面接案内を担当。給与システム、身バレ防止、衛生管理、生活支援に関する現場の最新情報を発信しています。'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {/* Article Footer & Navigator */}
-            <div className="mt-8 pt-6 border-t border-rose-100 flex flex-col md:flex-row justify-between gap-6 items-center">
+            <div className="mt-12 pt-8 border-t border-rose-100 flex flex-col md:flex-row justify-between gap-6 items-center">
               <div className="flex flex-wrap gap-2">
                 {currentArticle!.tags.map((tag) => (
                   <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-surface-container rounded-full text-xs text-secondary font-medium border border-outline-variant">
@@ -1065,123 +576,6 @@ export default function BlogSection({
                 <ArrowLeft size={15} />
                 コラム一覧に戻る
               </button>
-            </div>
-
-            {/* Related Articles Section (Internal Links & SEO enhancement) */}
-            {relatedArticles.length > 0 && (
-              <div className="mt-16 pt-10 border-t border-rose-100">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-secondary tracking-wider uppercase mb-1">
-                      <Sparkles size={14} />
-                      あわせて読みたい関連コラム
-                    </div>
-                    <h3 className="text-xl md:text-2xl font-display font-bold text-[#2c1a1e]">
-                      おすすめの関連記事
-                    </h3>
-                  </div>
-                  <button
-                    onClick={handleBackToList}
-                    className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:underline cursor-pointer"
-                  >
-                    コラム一覧を見る
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {relatedArticles.map((relArticle) => (
-                    <article
-                      key={relArticle.id}
-                      onClick={() => handleSelectArticle(relArticle.slug)}
-                      className="group flex flex-col bg-surface-container-low rounded-3xl overflow-hidden border border-outline-variant hover:border-secondary/30 hover:shadow-md hover:-translate-y-1 transition-all cursor-pointer"
-                    >
-                      <div className="relative h-36 bg-rose-50/50 flex items-center justify-center overflow-hidden">
-                        <ArticleCardImage
-                          src={getValidArticleEyeCatch(relArticle)}
-                          alt={relArticle.title}
-                          category={relArticle.category}
-                          categoryLabel={relArticle.categoryLabel}
-                          className="w-full h-full"
-                        />
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-0.5 rounded-full text-[10px] font-bold text-secondary shadow-xs">
-                          {relArticle.categoryLabel}
-                        </div>
-                        {parseInt(relArticle.id, 10) >= 98 && (
-                          <div className="absolute top-3 right-3 bg-rose-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs flex items-center gap-0.5">
-                            <Sparkles size={10} /> NEW
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-4 flex flex-col flex-grow">
-                        <div className="flex items-center gap-3 text-[11px] text-on-surface-variant font-sans mb-2">
-                          <span className="flex items-center gap-1">
-                            <Calendar size={11} />
-                            <span className="font-mono">{(relArticle.publishedAt || '').replace(/-/g, '.')}</span>
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock size={11} />
-                            読了<span className="font-mono">{relArticle.readTime}</span>
-                          </span>
-                        </div>
-
-                        <h4 className="text-sm font-bold text-[#2c1a1e] leading-snug group-hover:text-secondary transition-colors line-clamp-2 mb-2">
-                          {relArticle.title}
-                        </h4>
-
-                        <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed flex-grow">
-                          {relArticle.summary}
-                        </p>
-
-                        <div className="mt-4 pt-3 border-t border-rose-50/80 flex items-center justify-between text-xs font-semibold text-secondary">
-                          <span>記事を読む</span>
-                          <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Theme Navigation (テーマ別案内 - 各テーマで探す) */}
-            <div className="mt-12 p-6 sm:p-7 bg-surface-container rounded-3xl border border-outline-variant shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-secondary flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-outline-variant shadow-2xs">
-                    <BookOpen size={14} className="text-secondary" />
-                    <span>テーマ別案内</span>
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-[#2c1a1e]">各テーマからコラムを探す</span>
-                </div>
-                <button
-                  onClick={handleBackToList}
-                  className="text-xs font-bold text-secondary hover:underline flex items-center gap-1 cursor-pointer self-start sm:self-auto"
-                >
-                  <span>コラム一覧へ戻る</span>
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {BLOG_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      setSelectedCategory(cat.id);
-                      handleBackToList();
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
-                      currentArticle?.category === cat.id
-                        ? 'bg-secondary text-white font-extrabold shadow-xs ring-2 ring-rose-200'
-                        : 'bg-white text-on-surface hover:text-secondary border border-outline-variant hover:bg-rose-50'
-                    }`}
-                  >
-                    {cat.emoji && <span>{cat.emoji}</span>}
-                    <span>{cat.label}</span>
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Banner block */}

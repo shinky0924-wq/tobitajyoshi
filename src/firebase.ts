@@ -21,54 +21,6 @@ export const db = config.firestoreDatabaseId
   ? getFirestore(app, config.firestoreDatabaseId)
   : getFirestore(app);
 
-// In-memory & session storage flag to avoid repeated failing calls when daily quota is reached
-let quotaExceededDetected = false;
-
-function isQuotaExceededError(error: unknown): boolean {
-  if (!error) return false;
-  const msg = error instanceof Error ? error.message : String(error);
-  const code = (error as any)?.code;
-  return (
-    code === 'resource-exhausted' ||
-    msg.toLowerCase().includes('quota limit exceeded') ||
-    msg.toLowerCase().includes('quota exceeded') ||
-    msg.toLowerCase().includes('resource_exhausted')
-  );
-}
-
-export function isFirestoreQuotaExceeded(): boolean {
-  if (quotaExceededDetected) return true;
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      if (window.sessionStorage.getItem('firestore_quota_exceeded') === 'true') {
-        quotaExceededDetected = true;
-        return true;
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return false;
-}
-
-function handleQuotaOrError(operation: string, e: unknown): void {
-  if (isQuotaExceededError(e)) {
-    quotaExceededDetected = true;
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        window.sessionStorage.setItem('firestore_quota_exceeded', 'true');
-      }
-    } catch {
-      // ignore
-    }
-    console.warn(
-      `[Firestore] Daily quota limit reached during "${operation}". Using local fallback static data. Quota will reset the following day.`
-    );
-  } else {
-    console.warn(`[Firestore] Operation "${operation}" did not complete:`, e instanceof Error ? e.message : e);
-  }
-}
-
 // Helper function to submit a consultation
 export interface ConsultationSubmission {
   id?: string;
@@ -92,16 +44,13 @@ export async function submitConsultation(submission: Omit<ConsultationSubmission
     });
     return { success: true, id: docRef.id };
   } catch (e) {
-    handleQuotaOrError('submitConsultation', e);
-    return { success: false, fallbackSaved: true };
+    console.error('Error submitting consultation to Firebase:', e);
+    throw e;
   }
 }
 
 // Helper to get all consultations (for Admin panel)
 export async function getConsultations(): Promise<ConsultationSubmission[]> {
-  if (isFirestoreQuotaExceeded()) {
-    return [];
-  }
   try {
     const colRef = collection(db, 'consultations');
     const q = query(colRef, orderBy('createdAt', 'desc'));
@@ -115,7 +64,7 @@ export async function getConsultations(): Promise<ConsultationSubmission[]> {
     });
     return submissions;
   } catch (e) {
-    handleQuotaOrError('getConsultations', e);
+    console.error('Error fetching consultations from Firebase:', e);
     return [];
   }
 }
@@ -127,7 +76,7 @@ export async function updateConsultationStatus(id: string, status: 'unread' | 'r
     await updateDoc(docRef, { status });
     return true;
   } catch (e) {
-    handleQuotaOrError('updateConsultationStatus', e);
+    console.error('Error updating consultation status:', e);
     return false;
   }
 }
@@ -139,75 +88,65 @@ export async function deleteConsultation(id: string) {
     await deleteDoc(docRef);
     return true;
   } catch (e) {
-    handleQuotaOrError('deleteConsultation', e);
+    console.error('Error deleting consultation:', e);
     return false;
   }
 }
 
 // Save blog articles to Firestore (under collection 'cms', document 'blog')
 export async function saveBlogArticlesToFirestore(articles: BlogArticle[]): Promise<boolean> {
-  if (isFirestoreQuotaExceeded()) {
-    return false;
-  }
   try {
     const docRef = doc(db, 'cms', 'blog');
     await setDoc(docRef, { articles });
+    console.log('Successfully saved blog articles to Firestore');
     return true;
   } catch (e) {
-    handleQuotaOrError('saveBlogArticlesToFirestore', e);
+    console.error('Error saving blog articles to Firestore:', e);
     return false;
   }
 }
 
 // Get blog articles from Firestore (returns null if not exists or on error)
 export async function getBlogArticlesFromFirestore(): Promise<BlogArticle[] | null> {
-  if (isFirestoreQuotaExceeded()) {
-    return null;
-  }
   try {
     const docRef = doc(db, 'cms', 'blog');
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       const data = docSnap.data();
-      return (data.articles as BlogArticle[]) || null;
+      return data.articles as BlogArticle[];
     }
     return null;
   } catch (e) {
-    handleQuotaOrError('getBlogArticlesFromFirestore', e);
+    console.error('Error getting blog articles from Firestore:', e);
     return null;
   }
 }
 
 // Save site content to Firestore (under collection 'cms', document 'site')
 export async function saveSiteContentToFirestore(content: SiteContent): Promise<boolean> {
-  if (isFirestoreQuotaExceeded()) {
-    return false;
-  }
   try {
     const docRef = doc(db, 'cms', 'site');
     await setDoc(docRef, { content });
+    console.log('Successfully saved site content to Firestore');
     return true;
   } catch (e) {
-    handleQuotaOrError('saveSiteContentToFirestore', e);
+    console.error('Error saving site content to Firestore:', e);
     return false;
   }
 }
 
 // Get site content from Firestore (returns null if not exists or on error)
 export async function getSiteContentFromFirestore(): Promise<SiteContent | null> {
-  if (isFirestoreQuotaExceeded()) {
-    return null;
-  }
   try {
     const docRef = doc(db, 'cms', 'site');
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       const data = docSnap.data();
-      return (data.content as SiteContent) || null;
+      return data.content as SiteContent;
     }
     return null;
   } catch (e) {
-    handleQuotaOrError('getSiteContentFromFirestore', e);
+    console.error('Error getting site content from Firestore:', e);
     return null;
   }
 }
