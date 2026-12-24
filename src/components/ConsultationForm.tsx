@@ -7,6 +7,7 @@ import { useState, useRef, useEffect } from 'react';
 import { HERO_IMAGE_URL, LINE_OFFICIAL_URL } from '../data';
 import LucideIcon from './LucideIcon';
 import { SiteContent } from '../siteContent';
+import { submitConsultation } from '../firebase';
 
 interface ConsultationFormProps {
   content: SiteContent['consultation'];
@@ -30,6 +31,12 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
   const handleCopy = () => {
     navigator.clipboard.writeText(defaultTemplate).then(() => {
       setCopied(true);
+      submitConsultation({
+        name: 'LINE相談希望者（メッセージコピー）',
+        contact: '公式LINE遷移',
+        message: defaultTemplate,
+        source: 'consultation_box'
+      }).catch(() => {});
       setTimeout(() => setCopied(false), 2000);
       if (onClearInitialMessage) {
         onClearInitialMessage();
@@ -47,11 +54,16 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
       <div className="absolute inset-0 z-0">
         <img 
           src={HERO_IMAGE_URL} 
-          alt="飛田新地求人 求人案内背景" 
+          alt="信太山ガールズ 求人案内背景" 
           className="w-full h-full object-cover opacity-15"
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            const target = e.currentTarget;
+            target.onerror = null;
+            target.src = '/images/shinodayama_hero_banner_1792225964954.jpg';
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-surface via-transparent to-surface" />
       </div>
@@ -70,30 +82,6 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
 
         {/* Consultation Container Box */}
         <div className="max-w-md mx-auto bg-white border border-rose-100 rounded-3xl md:rounded-[32px] shadow-xl p-6 md:p-8 text-center" id="consultation-wizard">
-          
-          {/* Friendly Advisor Header Banner */}
-          <div className="flex items-center gap-3.5 mb-6 bg-gradient-to-r from-rose-50/80 to-pink-50/60 border border-rose-100 rounded-2xl p-3 text-left">
-            <div className="w-13 h-13 rounded-full overflow-hidden border-2 border-secondary/40 shrink-0 shadow-xs">
-              <img
-                src="/images/staff_lounge_support_1789108549559.jpg"
-                alt="直営グループ専任女性相談スタッフ"
-                className="w-full h-full object-cover"
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div>
-              <div className="inline-block bg-secondary text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-0.5">
-                専任女性スタッフ対応
-              </div>
-              <div className="text-xs font-bold text-on-surface leading-tight">
-                「まずは質問だけ」でも大歓迎です✨
-              </div>
-              <div className="text-[10px] text-on-surface-variant mt-0.5">
-                秘密厳守・相談費用は完全無料
-              </div>
-            </div>
-          </div>
           
           <div className="space-y-6">
             {/* Copy Helper Section (Top) */}
@@ -133,6 +121,8 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
               
               <a
                 href={LINE_OFFICIAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full font-sans font-extrabold py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer text-white bg-[#06c755] hover:bg-[#05b34c] hover:shadow-[#06c755]/40 hover:-translate-y-0.5 shadow-[#06c755]/30 text-base md:text-lg"
               >
                 <LucideIcon name="MessageCircle" className="fill-white text-white w-6 h-6" size={24} />

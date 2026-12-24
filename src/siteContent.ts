@@ -1,13 +1,20 @@
-import siteContentJson from '../data/siteContent.json';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import defaultSiteContent from '../data/siteContent.json';
 
 export interface SiteContent {
+  lastUpdated: string;
   hero: {
     tagline: string;
     titleLine1: string;
     titleLine2: string;
-    descriptionLine1: string;
-    descriptionLine2: string;
-    descriptionLine3: string;
+    descriptionLine1?: string;
+    descriptionLine2?: string;
+    descriptionLine3?: string;
+    descriptionParagraphs?: string[];
     ctaButtonText: string;
     badgeText: string;
   };
@@ -72,56 +79,45 @@ export interface SiteContent {
   };
 }
 
-export const SITE_CONTENT_VERSION = '20260911_direct_recruitment_v6';
-export const DEFAULT_SITE_CONTENT: SiteContent = siteContentJson as any;
+declare const __BUILD_DATE__: string | undefined;
+
+const STORAGE_KEY = 'shinodayama_site_content_v19';
+
+export function getEffectiveLastUpdated(configuredDate?: string): string {
+  if (typeof __BUILD_DATE__ !== 'undefined' && __BUILD_DATE__) {
+    return __BUILD_DATE__;
+  }
+  return configuredDate || defaultSiteContent.lastUpdated || '2026年10月28日';
+}
 
 export function getStoredSiteContent(): SiteContent {
-  if (typeof window === 'undefined') return DEFAULT_SITE_CONTENT;
-  try {
-    const currentVer = localStorage.getItem('custom_site_content_version');
-    if (currentVer !== SITE_CONTENT_VERSION) {
-      localStorage.removeItem('custom_site_content');
-      localStorage.setItem('custom_site_content_version', SITE_CONTENT_VERSION);
-      return DEFAULT_SITE_CONTENT;
-    }
-
-    const stored = localStorage.getItem('custom_site_content');
-    if (!stored) {
-      return DEFAULT_SITE_CONTENT;
-    }
-    const customContent = JSON.parse(stored);
-
-    // Sanitize any stale agency-like strings
-    if (customContent.hero?.descriptionLine1?.includes('お店選び') || customContent.hero?.descriptionLine1?.includes('お店探し')) {
-      delete customContent.hero.descriptionLine1;
-    }
-    if (customContent.consultation?.description?.includes('お店探し') || customContent.consultation?.description?.includes('お店選び')) {
-      delete customContent.consultation.description;
-    }
-
-    const merged = { ...DEFAULT_SITE_CONTENT };
-    
-    if (customContent.hero) merged.hero = { ...merged.hero, ...customContent.hero };
-    if (customContent.concerns) merged.concerns = { ...merged.concerns, ...customContent.concerns };
-    if (customContent.reasons) merged.reasons = { ...merged.reasons, ...customContent.reasons };
-    if (customContent.jobs) merged.jobs = { ...merged.jobs, ...customContent.jobs };
-    if (customContent.flow) merged.flow = { ...merged.flow, ...customContent.flow };
-    if (customContent.faq) merged.faq = { ...merged.faq, ...customContent.faq };
-    if (customContent.consultation) merged.consultation = { ...merged.consultation, ...customContent.consultation };
-    
-    return merged as SiteContent;
-  } catch (e) {
-    console.error('Error parsing custom site content:', e);
-    return DEFAULT_SITE_CONTENT;
+  const effectiveDate = getEffectiveLastUpdated(defaultSiteContent.lastUpdated);
+  if (typeof window === 'undefined') {
+    return { ...defaultSiteContent, lastUpdated: effectiveDate } as SiteContent;
   }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...defaultSiteContent, ...parsed, lastUpdated: effectiveDate } as SiteContent;
+    }
+  } catch (e) {
+    console.warn('Failed to load siteContent from localStorage:', e);
+  }
+  return { ...defaultSiteContent, lastUpdated: effectiveDate } as SiteContent;
 }
 
-export function saveSiteContent(content: SiteContent) {
+export function saveSiteContent(content: SiteContent): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('custom_site_content', JSON.stringify(content));
-    localStorage.setItem('custom_site_content_version', SITE_CONTENT_VERSION);
+    const toSave = {
+      ...content,
+      lastUpdated: getEffectiveLastUpdated(content.lastUpdated)
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
   } catch (e) {
-    console.error('Error saving site content to localStorage:', e);
+    console.warn('Failed to save siteContent to localStorage:', e);
   }
 }
+
+export default getStoredSiteContent;

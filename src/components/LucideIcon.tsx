@@ -3,91 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { 
-  Heart, 
-  MessageSquare, 
-  MessageCircle, 
-  Baby, 
-  ShieldAlert, 
-  EyeOff, 
-  Store, 
-  Coins, 
-  MapPin, 
-  Award, 
-  Headphones, 
-  Users, 
-  HandHeart, 
-  ChevronDown, 
-  ChevronUp, 
-  Phone, 
-  Mail, 
-  Clock, 
-  Home, 
-  PiggyBank, 
-  Sparkles, 
-  Banknote,
-  Briefcase,
-  Calendar,
-  CheckCircle,
-  Menu,
-  X,
-  Compass,
-  Check,
-  AlertCircle,
-  Shuffle,
-  RefreshCw,
-  UserCheck,
-  CameraOff,
-  ShieldCheck
-} from 'lucide-react';
+import React from 'react';
+import * as LucideIcons from 'lucide-react';
 
-const iconMap = {
-  Heart,
-  MessageSquare,
-  MessageCircle,
-  Baby,
-  ShieldAlert,
-  EyeOff,
-  Store,
-  Coins,
-  MapPin,
-  Award,
-  Headphones,
-  Users,
-  HandHeart,
-  ChevronDown,
-  ChevronUp,
-  Phone,
-  Mail,
-  Clock,
-  Home,
-  PiggyBank,
-  Sparkles,
-  Banknote,
-  Briefcase,
-  Calendar,
-  CheckCircle,
-  Menu,
-  X,
-  Compass,
-  Check,
-  AlertCircle,
-  Shuffle,
-  RefreshCw,
-  UserCheck,
-  CameraOff,
-  ShieldCheck
-};
-
-export type IconName = keyof typeof iconMap;
-
-interface LucideIconProps {
+interface LucideIconProps extends React.SVGProps<SVGSVGElement> {
   name: string;
-  className?: string;
   size?: number;
+  className?: string;
 }
 
-export default function LucideIcon({ name, className = '', size = 24 }: LucideIconProps) {
-  const IconComponent = iconMap[name as IconName] || Sparkles;
-  return <IconComponent className={className} size={size} />;
+export default function LucideIcon({ name, size = 16, className = '', ...props }: LucideIconProps) {
+  // Convert kebab-case or PascalCase to matching Lucide export
+  const formattedName = name
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+
+  const IconComponent =
+    (LucideIcons as Record<string, any>)[name] ||
+    (LucideIcons as Record<string, any>)[formattedName] ||
+    LucideIcons.HelpCircle;
+
+  return <IconComponent size={size} className={className} {...props} />;
 }
