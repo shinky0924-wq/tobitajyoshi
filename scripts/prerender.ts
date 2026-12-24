@@ -63,11 +63,6 @@ async function runPrerender() {
   writeHtml(path.join(distDir, 'about.html'), about.html);
   count++;
 
-  const glossary = injectSeoMetadata(template, '/glossary');
-  writeHtml(path.join(distDir, 'glossary', 'index.html'), glossary.html);
-  writeHtml(path.join(distDir, 'glossary.html'), glossary.html);
-  count++;
-
   const company = injectSeoMetadata(template, '/company');
   writeHtml(path.join(distDir, 'company', 'index.html'), company.html);
   writeHtml(path.join(distDir, 'company.html'), company.html);

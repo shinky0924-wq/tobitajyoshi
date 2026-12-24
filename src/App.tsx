@@ -23,8 +23,6 @@ import AboutPage from './components/AboutPage';
 import ComparisonPage from './components/ComparisonPage';
 import FAQPage from './components/FAQPage';
 import TopicClusterPage from './components/TopicClusterPage';
-import GlossaryPage from './components/GlossaryPage';
-import SalaryCalculator from './components/SalaryCalculator';
 import { TOPIC_CLUSTERS } from './topicClusterData';
 import { TARGET_JOB_CATEGORIES } from './compareData';
 import LucideIcon from './components/LucideIcon';
@@ -84,7 +82,7 @@ export default function App() {
     }
   };
 
-  let currentTab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' | 'glossary' = 'recruit';
+  let currentTab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' = 'recruit';
   let clusterTopic = 'job';
   let selectedSlug: string | null = null;
   let selectedCategorySlug: string | null = null;
@@ -118,8 +116,6 @@ export default function App() {
     clusterTopic = clusterPathMap[`/${sub}`] || sub || 'job';
   } else if (cleanPath === '/admin') {
     currentTab = 'admin';
-  } else if (cleanPath === '/glossary' || cleanPath === '/terms') {
-    currentTab = 'glossary';
   } else if (cleanPath === '/about' || cleanPath === '/company') {
     currentTab = 'about';
   } else if (
@@ -169,7 +165,7 @@ export default function App() {
     }
   } catch {}
 
-  const setCurrentTab = (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' | 'glossary') => {
+  const setCurrentTab = (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster') => {
     if (tab === 'recruit') {
       navigate('/');
     } else if (tab === 'compare') {
@@ -180,8 +176,6 @@ export default function App() {
       navigate('/blog');
     } else if (tab === 'about') {
       navigate('/about');
-    } else if (tab === 'glossary') {
-      navigate('/glossary');
     } else if (tab === 'admin') {
       navigate('/admin');
     }
@@ -233,10 +227,6 @@ export default function App() {
         pageDesc = '飛田新地料亭直営公式求人と街頭スカウト業者・他求人サイト（飛田ジョブなど）の4者徹底比較。安心の料亭直営で即日全額日払い・身バレ完全防止。';
         canonicalUrl = 'https://tobitashinchi-recruit.com/compare';
       }
-    } else if (currentTab === 'glossary') {
-      pageTitle = '飛田新地 用語集・用語辞典｜上がり框・仲居・清拭・通り別の意味を徹底解説【公式】';
-      pageDesc = '飛田新地求人の専門用語辞典。上がり框、仲居さん、清拭（シャワーなしルール）、メイン通り・青春通り・妖怪通りの違い、給料計算（50%バック）など、働く前に知っておきたい用語を料亭直営スタッフが分かりやすく解説。';
-      canonicalUrl = 'https://tobitashinchi-recruit.com/glossary';
     } else if (currentTab === 'about') {
       pageTitle = '飛田ガールズについて｜運営者情報・料亭直営体制・安心の情報発信について【公式】';
       pageDesc = '飛田新地料理組合公認の老舗料亭直営公式求人「飛田ガールズ」の店舗情報、創業歴、運営体制、女性スタッフによるサポート方針、安心の情報発信ポリシーをご紹介します。';
@@ -526,29 +516,6 @@ export default function App() {
                 />
               </div>
 
-              {/* Realtime Salary Simulation Tool */}
-              <div className="max-w-[1040px] mx-auto px-4 sm:px-6 my-10 sm:my-14">
-                <SalaryCalculator onCtaclick={handleScrollToForm} />
-              </div>
-
-              {/* 飛田新地求人 Q＆A - 統合版（5大安心Q&A ＋ 4大検索テーマ別詳細 ＋ 全119問案内） */}
-              <div id="faq" className="scroll-mt-20">
-                <div id="qa-summary">
-                  <FAQ 
-                    content={siteContent.faq}
-                    onCtaclick={handleScrollToForm}
-                    onNavigateToFaq={(category) => {
-                      if (category) {
-                        navigate(`/faq/${category}`);
-                      } else {
-                        navigate('/faq');
-                      }
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                </div>
-              </div>
-
               {/* Onboarding steps list - お仕事までの流れ */}
               <div id="flow">
                 <Flow content={siteContent.flow} />
@@ -615,22 +582,6 @@ export default function App() {
                     navigate('/compare');
                   }
                 }}
-              />
-            </motion.div>
-          ) : currentTab === 'glossary' ? (
-            /* ==========================================
-               GLOSSARY / DICTIONARY PAGE (INDEPENDENT)
-               ========================================== */
-            <motion.div
-              key="glossary-page"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
-            >
-              <GlossaryPage
-                onNavigateHome={() => setCurrentTab('recruit')}
-                onCtaclick={handleScrollToForm}
               />
             </motion.div>
           ) : currentTab === 'about' ? (

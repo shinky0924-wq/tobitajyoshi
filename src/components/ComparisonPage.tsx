@@ -9,17 +9,11 @@ import {
   SITE_COMPARISON_ROWS, 
   TARGET_JOB_CATEGORIES, 
   TargetJobCategory,
-  ComparisonRow,
-  INDUSTRY_COMPARISONS,
-  TOBITA_PROS_CONS
+  ComparisonRow 
 } from '../compareData';
 import { CONSULTANT_AVATAR_URL } from '../data';
 import { FAQ_100_LIST, FAQ_8_CATEGORIES, FAQ100Item } from '../faq100Data';
 import CompareDiagnostic from './CompareDiagnostic';
-import FactBenchmarkSection from './FactBenchmarkSection';
-import SalaryCalculator from './SalaryCalculator';
-import ScoutSafetyChecker from './ScoutSafetyChecker';
-import AccessGuide from './AccessGuide';
 
 const CATEGORY_SALARY_SCHEMA: Record<string, { min: number; max: number; employmentType: string }> = {
   'inexperienced': { min: 30000, max: 65000, employmentType: 'PART_TIME' },
@@ -916,7 +910,7 @@ export default function ComparisonPage({
 
               <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-600 leading-relaxed max-w-2xl mx-auto mb-6">
                 「スカウト業者と何が違うの？」「未経験や週1、30代でも本当に稼げる？」などの疑問を解消。
-                仲介ピンハネのない料理組合公認の料亭直営公式採用だからこそできる、あなたの希望に合わせた安心の働き方をわかりやすく比較・解説します。
+                仲介ピンハネのない料理組合公認の料亭直営公式採用だからこそできる、8大目的別の最適求人プランを客観的に比較・解説します。
               </p>
 
               {/* Key Trust Signals */}
@@ -940,159 +934,13 @@ export default function ComparisonPage({
               </div>
             </header>
 
-            {/* OBJECTIVE GUIDE: 飛田新地で働くメリットとデメリット・注意点 */}
-            <section className="mb-16 md:mb-20" id="objective-pros-cons">
-              <div className="text-center max-w-2xl mx-auto mb-8">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-secondary/10 text-secondary border border-secondary/20 mb-2">
-                  <LucideIcon name="Scale" size={13} />
-                  <span>応募前に知っておきたい本音とリアル</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight font-display mb-2">
-                  飛田新地で働く<span className="text-secondary">メリット</span>と<span className="text-zinc-600">デメリット（注意点）</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                  良いことばかりをアピールするのではなく、応募前に必ず知っておいていただきたい注意点やリアルな負担も含めて公平に公開しています。
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Merits Card */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-emerald-100 shadow-xs">
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-emerald-50">
-                    <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                      ◎
-                    </span>
-                    <h3 className="text-base sm:text-lg font-bold text-zinc-900 font-display">
-                      飛田新地で働くメリット（5大特長）
-                    </h3>
-                  </div>
-                  <ul className="space-y-4">
-                    {TOBITA_PROS_CONS.merits.map((m, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="text-emerald-500 font-bold shrink-0 mt-0.5">✓</span>
-                        <div>
-                          <h4 className="text-xs sm:text-sm font-bold text-zinc-900 mb-0.5">
-                            {m.title}
-                          </h4>
-                          <p className="text-xs text-zinc-600 leading-relaxed">
-                            {m.desc}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Demerits & Notes Card */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-amber-100 shadow-xs">
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-amber-50">
-                    <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm">
-                      ▲
-                    </span>
-                    <h3 className="text-base sm:text-lg font-bold text-zinc-900 font-display">
-                      知っておくべきデメリット・注意点
-                    </h3>
-                  </div>
-                  <ul className="space-y-4">
-                    {TOBITA_PROS_CONS.demeritsAndNotes.map((d, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="text-amber-500 font-bold shrink-0 mt-0.5">!</span>
-                        <div>
-                          <h4 className="text-xs sm:text-sm font-bold text-zinc-900 mb-0.5">
-                            {d.title}
-                          </h4>
-                          <p className="text-xs text-zinc-600 leading-relaxed">
-                            {d.desc}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* INDUSTRY COMPARISON: 飛田新地 vs 他ナイトワーク（ソープ・デリヘル・キャバクラ） */}
-            <section className="mb-16 md:mb-20" id="industry-comparison">
-              <div className="flex items-center justify-between gap-3 mb-6">
-                <div>
-                  <div className="text-xs font-extrabold text-secondary tracking-wider mb-1 flex items-center gap-1.5">
-                    <LucideIcon name="Layers" size={14} />
-                    <span>INDUSTRY COMPARISON</span>
-                  </div>
-                  <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface">
-                    飛田新地 vs 他業種（ソープ・デリヘル・キャバクラ）比較
-                  </h2>
-                </div>
-                <span className="hidden sm:inline-block text-xs bg-rose-50 text-secondary border border-rose-200 px-3 py-1 rounded-full font-semibold">
-                  ※横スクロールで全体確認
-                </span>
-              </div>
-
-              <div className="bg-white rounded-3xl border border-rose-100 shadow-md overflow-hidden">
-                <div className="overflow-x-auto scrollbar-thin">
-                  <table className="w-full text-left border-collapse min-w-[850px]">
-                    <thead>
-                      <tr className="border-b border-rose-100 bg-rose-50/40">
-                        <th className="p-4 text-xs font-bold text-zinc-600 w-[180px]">業種・お仕事形態</th>
-                        <th className="p-4 text-xs font-bold text-zinc-600">1回の接客時間</th>
-                        <th className="p-4 text-xs font-bold text-zinc-600">お酒・営業連絡</th>
-                        <th className="p-4 text-xs font-bold text-zinc-600">日給目安・支払い</th>
-                        <th className="p-4 text-xs font-bold text-zinc-600">身体への負担・入浴</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-rose-50 text-xs sm:text-sm">
-                      {INDUSTRY_COMPARISONS.map((item, i) => {
-                        const isTobita = i === 0;
-                        return (
-                          <tr key={i} className={isTobita ? 'bg-rose-50/30' : 'hover:bg-zinc-50/60'}>
-                            <td className="p-4 font-bold text-zinc-900">
-                              <div className="flex items-center gap-1.5 mb-1">
-                                <span>{item.industry}</span>
-                                {isTobita && (
-                                  <span className="text-[10px] bg-secondary text-white px-2 py-0.5 rounded-full font-bold">
-                                    当サイト
-                                  </span>
-                                )}
-                              </div>
-                              <span className="text-[11px] text-zinc-500 font-normal block">
-                                {item.workStyle}
-                              </span>
-                            </td>
-                            <td className="p-4 text-zinc-700">
-                              <span className={`font-bold ${isTobita ? 'text-secondary' : ''}`}>
-                                {item.timePerCustomer}
-                              </span>
-                            </td>
-                            <td className="p-4 text-zinc-700">
-                              <div>お酒: <span className="font-semibold">{item.alcohol}</span></div>
-                              <div className="mt-0.5 text-zinc-500 text-xs">営業LINE: {item.salesLineContact}</div>
-                            </td>
-                            <td className="p-4 text-zinc-700">
-                              <span className="font-bold text-zinc-900 block">{item.dailyIncome}</span>
-                            </td>
-                            <td className="p-4 text-zinc-700">
-                              <span className="leading-relaxed">{item.showerLabor}</span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-
-            {/* OBJECTIVE STATS BENCHMARK & DECISION MATRIX */}
-            <FactBenchmarkSection onCtaclick={onCtaclick} />
-
             {/* SECTION 1: 飛田新地求人サイト・応募方法 4者徹底比較表 */}
             <section className="mb-16 md:mb-24" id="site-comparison-matrix">
               <div className="flex items-center justify-between gap-3 mb-6">
                 <div>
                   <div className="text-xs font-extrabold text-secondary tracking-wider mb-1 flex items-center gap-1.5">
                     <LucideIcon name="Table" size={14} />
-                    <span>応募方法の違いを比較</span>
+                    <span>COMPARISON MATRIX</span>
                   </div>
                   <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface">
                     飛田新地求人サイト・応募方法 徹底比較
@@ -1286,21 +1134,6 @@ export default function ComparisonPage({
                 </div>
               </div>
             </section>
-
-            {/* INTERACTIVE SALARY SIMULATOR */}
-            <div className="mb-14 sm:mb-20">
-              <SalaryCalculator onCtaclick={onCtaclick} />
-            </div>
-
-            {/* SCOUT SAFETY & FRAUD PREVENTION CHECKLIST */}
-            <div className="mb-14 sm:mb-20">
-              <ScoutSafetyChecker onCtaclick={onCtaclick} />
-            </div>
-
-            {/* STATION TRANSIT & LOCAL ACCESS GUIDE */}
-            <div className="mb-14 sm:mb-20">
-              <AccessGuide onCtaclick={onCtaclick} />
-            </div>
 
             {/* ========================================================
                 目的別・あなたの希望に合った求人スタイル（8大ターゲット別）

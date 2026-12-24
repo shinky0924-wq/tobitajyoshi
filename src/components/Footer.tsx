@@ -9,7 +9,7 @@ import { getStoredSiteContent } from '../siteContent';
 
 interface FooterProps {
   currentTab: string;
-  onChangeTab: (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' | 'glossary') => void;
+  onChangeTab: (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster') => void;
   onScrollToSection: (sectionId: string) => void;
   onOpenAdmin: () => void;
   onNavigateCompare?: (categorySlug?: string) => void;
@@ -199,18 +199,6 @@ export default function Footer({ currentTab, onChangeTab, onScrollToSection, onO
                 <LucideIcon name="ShieldCheck" size={13} />
                 <span>運営者情報・店舗体制</span>
               </a>
-              <a
-                href="/glossary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onChangeTab('glossary');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="text-left text-secondary font-bold hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <LucideIcon name="BookOpen" size={13} />
-                <span>飛田新地 用語集・用語辞典</span>
-              </a>
               <button
                 onClick={() => setActiveModal('policy')}
                 className="text-left text-secondary font-bold hover:underline flex items-center gap-1 cursor-pointer"
@@ -244,8 +232,6 @@ export default function Footer({ currentTab, onChangeTab, onScrollToSection, onO
               { id: 'dorm', name: '🏠 個室寮・出稼ぎ', path: '/dorm' },
               { id: 'safety', name: '🤫 身バレ・安全管理', path: '/safety' },
               { id: 'faq', name: '💡 よくある質問 (119問)', path: '/faq' },
-              { id: 'compare', name: '⚖️ 求人サイト比較', path: '/compare' },
-              { id: 'glossary', name: '📖 専門用語集', path: '/glossary' },
               { id: 'blog', name: '📚 お仕事コラム (100本超)', path: '/blog' },
             ].map((topic) => (
               <a
@@ -258,12 +244,6 @@ export default function Footer({ currentTab, onChangeTab, onScrollToSection, onO
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   } else if (topic.id === 'blog') {
                     onChangeTab('blog');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else if (topic.id === 'compare') {
-                    onChangeTab('compare');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else if (topic.id === 'glossary') {
-                    onChangeTab('glossary');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   } else if (onNavigateTopic) {
                     onNavigateTopic(topic.id);

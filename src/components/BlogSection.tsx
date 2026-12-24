@@ -936,33 +936,6 @@ export default function BlogSection({
 
             </div>
 
-            {/* Article Fast Summary Box */}
-            {(currentArticle?.summary || (currentArticle as any)?.description) && (
-              <div className="mt-6 bg-gradient-to-r from-rose-50/90 via-pink-50/70 to-amber-50/60 p-4 sm:p-5 rounded-2xl border border-rose-200/90 shadow-xs">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-secondary text-white text-xs shadow-2xs">
-                    💡
-                  </span>
-                  <span className="text-xs sm:text-sm font-bold text-secondary tracking-wider font-display">
-                    この記事のポイント（30秒でわかる要点）
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-800 leading-relaxed font-sans font-medium pl-1">
-                  {currentArticle?.summary || (currentArticle as any)?.description}
-                </p>
-                {currentArticle.tags && currentArticle.tags.length > 0 && (
-                  <div className="mt-3 pt-2.5 border-t border-rose-200/60 flex flex-wrap gap-1.5 items-center pl-1">
-                    <span className="text-[10px] text-zinc-400 font-bold">関連テーマ:</span>
-                    {currentArticle.tags.slice(0, 4).map((tag, tIdx) => (
-                      <span key={tIdx} className="text-[10px] text-zinc-600 bg-white/90 px-2 py-0.5 rounded-md border border-rose-100 shadow-2xs">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Article Content Render */}
             <div className="mt-8 space-y-6 text-[#2c1a1e] text-base md:text-lg leading-relaxed font-sans break-words">
               {(currentArticle!.content || []).map((block, idx) => {
