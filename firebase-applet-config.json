@@ -1,12 +1,11 @@
 {
-  "projectId": "gen-lang-client-0655489358",
-  "appId": "1:99138491994:web:d6f04eb1d4c776e6682a63",
-  "apiKey": "AIzaSyBU6m98O_LSJAdAPmeug8Ca_Rf8YDl0mwk",
-  "authDomain": "gen-lang-client-0655489358.firebaseapp.com",
-  "firestoreDatabaseId": "shinodayamashinchi",
-  "storageBucket": "gen-lang-client-0655489358.firebasestorage.app",
-  "messagingSenderId": "99138491994",
+  "projectId": "arboreal-lodge-6sx2c",
+  "appId": "1:487405105598:web:93efd0b21707a819ca09ef",
+  "apiKey": "AIzaSyDYDRHJOM6iXuSZQ_zBIz24HQKIbsYctq8",
+  "authDomain": "arboreal-lodge-6sx2c.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-2ea2e929-522a-4bd7-b22d-94cf7ecc3c0a",
+  "storageBucket": "arboreal-lodge-6sx2c.firebasestorage.app",
+  "messagingSenderId": "487405105598",
   "measurementId": "",
-  "oAuthClientId": "99138491994-ekdk5srt9pqtj8bi48i8d2033pbn5plh.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "oAuthClientId": "487405105598-7iflkmrchl2podicvu2ombgr2trr8eqm.apps.googleusercontent.com"
 }

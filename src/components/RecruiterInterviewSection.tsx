@@ -19,119 +19,132 @@ const INTERVIEW_QUESTIONS: QuestionItem[] = [
   {
     id: 'beginner-ratio',
     category: 'beginner',
-    question: 'Q. 未経験の女性はどのくらいいますか？年齢層は？',
-    answer: '「信太山新地では、現在在籍している女性の約90％が夜職や風俗がまったくの未経験からスタートしています。\n年齢層も20代前半〜後半はもちろん、30代、そして40代（45歳位まで）の女性も大歓迎で積極的に採用しています。\n学生さん、主婦、フリーター、昼間OLさんの掛け持ちなど、ごく普通の女性たちが活躍されています。\n複雑な営業活動やSNS更新（写メ日記等）の義務は一切ありません。初日は先輩スタッフが横について丁寧にお教えしますので、どうぞご安心ください。」',
+    question: 'Q. 未経験の女性はどのくらいいますか？',
+    answer: '「実は現在在籍している女性の約90％が、夜職や風俗がまったくの未経験からスタートしています。\n学生さん、昼間OLさん、アパレルや飲食・事務職の元スタッフなど、ごく普通の女の子たちがほとんどです。\n『初めてだから不安…』という気持ちは誰もが通る道です。初日は経験豊富な女性スタッフが横について、丁寧にご挨拶や接客の流れをご案内しますので、どうぞ安心して飛び込んできてくださいね。」',
     respondent: {
-      name: 'あおい',
-      role: '女性サポートスタッフ・相談窓口',
+      name: 'さくら',
+      role: '料亭直営 女性サポートスタッフ・採用担当歴8年',
       avatarEmoji: '🌸',
       badge: '女性目線サポート'
     },
-    highlight: '在籍女性の約90%が未経験！20代〜40代幅広く歓迎'
+    highlight: '在籍女性の約90%が未経験スタート！'
   },
   {
     id: 'first-day-anxiety',
-    category: 'safety',
-    question: 'Q. 「店先での顔見せがない」というのは本当ですか？身バレは？',
-    answer: '「はい、本当です！信太山新地が他の新地（飛田や松島など）と一線を画す最大の特徴は【店先での顔見せがない】ことです。\n衣装を着て通りに面した店先に座る必要は一切ありません。お仕事が入るまで快適な旅館の個室や専用スタンドで待機する形式ですので、通行人に見られることがなく、身バレ・顔バレのリスクが極めて低いのが最大の魅力です。\nまた、旅館に訪れたお客様は仲居さんが案内するため、女の子自身が呼び込みや営業連絡をする必要もありません。」',
+    category: 'beginner',
+    question: 'Q. 初日に一番不安になることは何ですか？',
+    answer: '「一番多い不安は『玄関に座るときに誰かに見られないか（身バレ）』と『お客さまにどんな話をすればいいか』の2点です。\n身バレに関しては、飛田新地は組合規約により観光客を含め街全体の写真・動画撮影が一切禁止されているため、SNS等に写真が出回る心配はありません。\nまた、お話も無理に盛り上げる必要はなく、笑顔で『いらっしゃい』と軽く会釈して座っているだけで充分喜んでいただけます。隣に頼れる仲居さん（おばちゃん）が常についていますので、一人で困ることはありません。」',
     respondent: {
-      name: '松本',
-      role: '採用マネージャー・法務担当',
-      avatarEmoji: '👨‍💼',
-      badge: '待機システム'
+      name: 'さくら',
+      role: '料亭直営 女性サポートスタッフ・採用担当歴8年',
+      avatarEmoji: '🌸',
+      badge: '現場サポート'
     },
-    highlight: '店先顔見せ一切なし！個室待機で身バレ・顔バレ完全防止'
+    highlight: '街全体撮影禁止＆隣におばちゃんがいるから安心'
   },
   {
     id: 'interview-questions',
     category: 'interview',
-    question: 'Q. 面接で何を聞かれますか？身分証は何が必要ですか？',
-    answer: '「一般的な就活のような、かしこまった志望動機や自己PRは一切不要です！\n面接でお伺いするのは、希望する勤務日数や時間帯、目標とする金額などです。\n履歴書は不要で、私服のまま手ぶらでお越しいただけます（出張面接も対応）。\n※応募資格は20歳以上の女性（日本国籍）となりますので、年齢確認のため【顔写真付き身分証明書原本（運転免許証・パスポート・マイナンバーカード等）】が1点必要となります（住民票は必須ではありません）。」',
+    question: 'Q. 面接で何を聞かれますか？',
+    answer: '「一般的な就活のような、かしこまった志望動機や自己PRは一切不要です！\n面接でお伺いするのは、主に次の点だけです：\n・いつから働きたいか（即日体入希望か、後日スタートか）\n・週に何日くらい入りたいか（月数回、週末のみ、週5レギュラーなど）\n・目標とする金額（今月いくら稼ぎたいか）\n・身バレ対策や昼職との掛け持ちなど、配慮すべき事情があるか\n履歴書は不要で、私服のまま手ぶらでお越しいただけます。駅前のカフェ等での出張面談も毎日対応しています。」',
     respondent: {
-      name: '松本',
-      role: '採用マネージャー・面接担当',
+      name: '木村',
+      role: '採用マネージャー・面接担当歴12年',
       avatarEmoji: '👨‍💼',
-      badge: '面接・必要書類'
+      badge: '採用責任者'
     },
-    highlight: '履歴書不要・私服手ぶら面談！顔写真付き身分証で即日OK'
+    highlight: '履歴書不要・志望動機不要！手ぶらで希望を伝えるだけ'
+  },
+  {
+    id: 'suitable-type',
+    category: 'daily',
+    question: 'Q. どんな女性が働きやすいですか？',
+    answer: '「『笑顔で挨拶ができる方』『愛嬌がある方』が一番働きやすく、お客さまからも仲居さんからもとても大切にされます。\n特別な美人である必要や、派手なルックス、流暢なトーク力はまったく求められません。\n素直にお客さまを温かく迎えられる女性は、未経験でも初日からしっかり指名を獲得し、高額なお給料をお持ち帰りいただいています。」',
+    respondent: {
+      name: '木村',
+      role: '採用マネージャー・面接担当歴12年',
+      avatarEmoji: '👨‍💼',
+      badge: '採用責任者'
+    },
+    highlight: 'ルックスより「笑顔と愛嬌」。素直な方が一番稼げます'
+  },
+  {
+    id: 'unsuitable-type',
+    category: 'daily',
+    question: 'Q. 逆に向いていない人はどんな人ですか？',
+    answer: '「仲居さん（おばちゃん）のアドバイスに耳を傾けられない方や、連絡なしの無断欠勤・遅刻を繰り返してしまう方は長続きしにくいです。\n飛田新地はお客さまを呼び込んでくれる仲居さんとの信頼関係がとても大切です。逆に言えば、挨拶と約束をしっかり守れる誠実ささえあれば、経験や年齢に関係なく誰でも安定して高収入を得ることができます。」',
+    respondent: {
+      name: 'さくら',
+      role: '料亭直営 女性サポートスタッフ・採用担当歴8年',
+      avatarEmoji: '🌸',
+      badge: '現場サポート'
+    },
+    highlight: '無断欠勤せず、挨拶と約束を守れる方なら誰でも歓迎'
   },
   {
     id: 'daily-flow',
     category: 'daily',
-    question: 'Q. 旅館コンパニオンの1日の仕事の流れは？',
-    answer: '「大まかな1日の流れは以下の通りです：\n① 出勤：更衣室で衣装に着替え（衣装無料貸出・メイク道具完備）\n② 個室・スタンド待機：お仕事が入るまで個室でスマホを見たり本を読んだり自由にリラックス待機\n③ お部屋へご案内：旅館に訪れたお客様を仲居さんがご案内。お部屋に入りお茶とお菓子でおもてなし\n④ 15分〜短時間接客：1コース最短15分から。世間話などで歓談（お酒は一切不要）\n⑤ 終了＆清掃：時間になったら時間通りに終了。お部屋の片付けや清掃は仲居さんが担当\n⑥ 全額日払い手渡し：その日の稼ぎを退勤時に全額現金手渡し。そのまま帰宅または寮へ！\n\n短時間接客の繰り返しで、お風呂掃除等の重労働もないため体力的な負担が非常に少ないです。」',
+    question: 'Q. 1日の仕事の流れはどんな感じですか？',
+    answer: '「大まかな1日の流れは以下の通りです：\n① 出勤：更衣室で衣装に着替え、メイク直し（無料貸出あり）\n② 玄関着席：仲居さんと並んで座り、通りのお客さまをお出迎え\n③ 2階へご案内：お客さまがお上がりになったら、お部屋でリラックスしておもてなし（1回約15〜20分）\n④ お見送り＆リセット：退室後、お部屋を整えて再び玄関へ\n⑤ 勤務終了＆全額日払い：その日の稼ぎ（15分5,000円・20分7,500円等の手取り合計額）をその場で全額現金手渡し。そのまま帰宅または寮へ！\n\nお酒を飲む場面は一切なく、短時間接客の繰り返しなので、体力的な負担がとても少ないのが特徴です。」',
     respondent: {
-      name: 'あおい',
-      role: '女性サポートスタッフ・相談窓口',
+      name: 'さくら',
+      role: '料亭直営 女性サポートスタッフ・採用担当歴8年',
       avatarEmoji: '🌸',
       badge: '1日の流れ'
     },
-    highlight: '個室待機→最短15分接客→仲居さんが清掃→全額日払い'
+    highlight: '1回15〜20分の短時間接客。お酒は一切不要'
   },
   {
     id: 'salary-calculation',
     category: 'salary',
-    question: 'Q. 給料システムとコース料金はどうなっていますか？保証はありますか？',
-    answer: '「当店（グループ直営旅館）は15分単位の明確な給料体系です：\n\n▼コース別の報酬（手取り）：\n・15分コース：3,800円\n・30分コース：7,600円\n・45分コース：11,400円\n・60分コース：15,200円（以降15分ごと加算）\n\nさらに当店（グループ直営店）では【時給1万円保証】や【待機時間に応じた日給保証（例：12時間待機で8〜10万円保証）】を完備しており、日給5万〜10万円以上、月給100万円以上を稼ぐ女性が多数在籍しています。\nノルマ・罰金・雑費引き・講習などは一切なく、働いた分はその日に全額即日日払いです。」',
+    question: 'Q. 給料はどう計算されますか？',
+    answer: '「飛田新地の当店における給与計算式は、売上完全50%バック＋外国人対応手当（+2,500円/回）の明朗会計です：\n\n【給与システム】：コース売上のきっちり50%が全額即日手渡し（雑費・天引き0円）\n\n▼コース別の手取り給料（一律固定給）：\n・15分コース → 手取り 5,000円\n・20分コース → 手取り 7,500円\n・30分コース → 手取り 10,000円\n・45分コース → 手取り 15,000円\n・60分コース → 手取り 20,000円\n・外国人対応手当 → +2,500円 / 回（手取りにプラス支給）\n\n▼稼働ペースと日給目安（最低1本からOK）：\n・ゆったり安心（10本/日）：日給 約50,000円〜92,500円\n・標準ペース（20本/日）：日給 約100,000円〜162,500円\n・がっつり（30本/日）：日給 約150,000円〜237,500円\n\n当店の常連さんは女性にチップを渡すことも多く、いただいたチップはお店の天引き等なくすべて女性のもの（全額手渡し）になります。\n不明瞭な雑費引き、厚生費引き、待機カット、罰金は一切なく、終了時に全額現金手渡しでお渡ししています。」',
     respondent: {
-      name: '松本',
-      role: '採用マネージャー・給与管理担当',
+      name: '木村',
+      role: '採用マネージャー・給与管理担当歴12年',
       avatarEmoji: '👨‍💼',
-      badge: '給与システム'
+      badge: '給与計算式'
     },
-    highlight: '15分3,800円！時給1万保証・日給8〜10万保証あり'
+    highlight: '売上50%完全バック＋外国人手当2,500円。日給約5万〜23.7万円即日全額日払い'
   },
   {
-    id: 'monthly-20-holiday',
+    id: 'alcohol-free',
     category: 'daily',
-    question: 'Q. 「毎月20日」の一斉定休日とは何ですか？',
-    answer: '「信太山新地エリア特有の規律・慣習として、曜日に関わらず毎月20日がエリア全体の休業日（一斉定休日）となっています。\n『休むとお店に申し訳ない』というプレッシャーを感じることなく、強制的なリセット日として確実に休養を取ることができます。\n旅行やエステ、お買い物などプライベートを充実させ、心身のオン・オフを切り替えられるためキャストからも大好評の制度です。」',
+    question: 'Q. お酒が飲めなくても本当に大丈夫ですか？',
+    answer: '「100%大丈夫です！飛田新地の当店は料亭ですので、お酒の提供やお客さまとのお酒の飲み比べは一切ありません。\n提供するのは緑茶やウーロン茶などのソフトドリンクのみです。\n二日酔いで翌日の昼職や学校に響く心配も一切なく、お酒が苦手な方でも健康的に働いていただけます。」',
     respondent: {
-      name: 'あおい',
-      role: '女性サポートスタッフ・相談窓口',
+      name: 'さくら',
+      role: '料亭直営 女性サポートスタッフ・採用担当歴8年',
       avatarEmoji: '🌸',
-      badge: 'エリア独自文化'
+      badge: 'お酒不要'
     },
-    highlight: '曜日問わず毎月20日はエリア全体一斉休業！確実な休養日'
+    highlight: 'お酒一切不要！ソフトドリンクのみで安心'
   },
   {
-    id: 'out-of-town-support',
-    category: 'interview',
-    question: 'Q. 遠方からの出稼ぎや寮、交通費の支給はありますか？',
-    answer: '「全国（北海道から沖縄まで）からの出稼ぎ希望者を歓迎する出稼ぎパッケージを完備しています：\n・往復交通費支給：新幹線、飛行機、特急電車等の交通費を支給（領収書必須）\n・生活家電完備の個室マンション寮：テレビ・冷蔵庫・Wi-Fi・エアコン完備、1日0〜2,000円と低額\n・到着時のお迎え：初日は駅や指定場所までお迎えに伺い、備品貸与や旅館への挨拶回りまで手厚く同行サポートします。\n安定した客数と高い保証金額により、リピーターとなる出稼ぎ女性が多数いらっしゃいます。」',
-    respondent: {
-      name: '松本',
-      role: '採用マネージャー・出稼ぎ支援担当',
-      avatarEmoji: '👨‍💼',
-      badge: '出稼ぎ支援'
-    },
-    highlight: '全国往復交通費全額支給！家電付き格安個室寮＆駅送迎完備'
-  },
-  {
-    id: 'nakai-support',
-    category: 'daily',
-    question: 'Q. コンパニオン以外に「仲居（スタッフ）」の求人もありますか？',
-    answer: '「はい！旅館の運営を支える仲居スタッフの求人も募集しています。\n主な業務は、お客様の呼び込み、旅館へのご案内、お部屋・廊下・トイレの清掃、タオル等の洗濯などです。\n先輩仲居スタッフがマンツーマンで付き添い指導を行うため難易度は高くなく、未経験からでも安心して就労していただけます。」',
-    respondent: {
-      name: 'あおい',
-      role: '女性サポートスタッフ・相談窓口',
-      avatarEmoji: '🌸',
-      badge: '仲居求人'
-    },
-    highlight: '旅館運営を支える仲居業務。呼び込み・案内・清掃・洗濯'
-  },
-  {
-    id: 'safety-rule',
+    id: 'privacy-safety',
     category: 'safety',
-    question: 'Q. 安全面・衛生面のルールはどうなっていますか？',
-    answer: '「信太山新地では、組合全体で女性保護のための厳格な自主ルールが徹底されています：\n・全室シャワー完備・ゴム着用の完全徹底\n・泥酔者やマナーの悪いお客様の入店拒否ルールの徹底\n・嫌なお客様や無理な要求に対するお断り権利\n・飲酒の強要なし（お茶・ソフトドリンク接客）\n女性の安全・尊厳が最優先で守られており、一般的な風俗店よりも圧倒的に安心して働ける環境です。」',
+    question: 'Q. 身バレやプライバシー対策は徹底されていますか？',
+    answer: '「徹底しています。お仕事中は100%源氏名（お仕事用のお名前）で活動し、本名が外部に出ることはありません。\nネットやSNSへの顔写真・体写真の掲載も一切行いません。\nまた、会社員や公務員を目指すWワークの女性には、住民税を会社に通知させない『普通徴収』の具体的な申告手続きも丁寧にレクチャーしています。」',
     respondent: {
-      name: '松本',
-      role: '採用マネージャー・法務担当',
+      name: '木村',
+      role: '採用マネージャー・法務担当歴12年',
       avatarEmoji: '👨‍💼',
-      badge: '安全・衛生管理'
+      badge: '個人情報厳守'
     },
-    highlight: '全室シャワー・ゴム着用徹底・泥酔客入店拒否・飲酒強要ゼロ'
+    highlight: '完全源氏名・ネット掲載ゼロ・住民税普通徴収サポート'
+  },
+  {
+    id: 'trial-shift',
+    category: 'interview',
+    question: 'Q. 体験入店（体入）だけでも本当に大丈夫ですか？',
+    answer: '「もちろん大歓迎です！『まずは1日だけやってみて、雰囲気が合わなければそのまま終わる』というスタンスで全く問題ありません。\n体験入店当日も、通常キャストとまったく同じ条件（15分5,000円・20分7,500円〜の一律固定給）で働いた回数分のお給料を全額即日現金手渡しいたします。\n無理な引き止めや後日のしつこい営業連絡は一切ありませんので、気楽な気持ちでお試しください。」',
+    respondent: {
+      name: '木村',
+      role: '採用マネージャー・面接担当歴12年',
+      avatarEmoji: '👨‍💼',
+      badge: '体験入店歓迎'
+    },
+    highlight: '体験入店のみで即日終了OK・全額即日日払い・引き止めなし'
   }
 ];
 
@@ -147,10 +160,10 @@ export default function RecruiterInterviewSection() {
   const categories = [
     { id: 'all', label: 'すべて表示', count: INTERVIEW_QUESTIONS.length },
     { id: 'beginner', label: '🔰 初心者・未経験', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'beginner').length },
-    { id: 'safety', label: '🔒 顔見せなし・安全', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'safety').length },
-    { id: 'salary', label: '💰 給与・保証', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'salary').length },
-    { id: 'daily', label: '🍵 仕事内容・定休日', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'daily').length },
-    { id: 'interview', label: '🤝 面接・出稼ぎ', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'interview').length }
+    { id: 'interview', label: '🤝 面接・体入', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'interview').length },
+    { id: 'daily', label: '🍵 仕事内容・1日', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'daily').length },
+    { id: 'salary', label: '💰 給与・待遇', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'salary').length },
+    { id: 'safety', label: '🔒 身バレ・安全', count: INTERVIEW_QUESTIONS.filter(q => q.category === 'safety').length }
   ];
 
   const filteredQuestions = selectedCategory === 'all'
@@ -171,13 +184,13 @@ export default function RecruiterInterviewSection() {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200/80 mb-2">
             <LucideIcon name="MessageSquareText" size={14} className="text-rose-600" />
-            <span>信太山新地 旅館直撃ヒアリング・生の声</span>
+            <span>採用担当直撃インタビュー・生の声</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">
-            旅館の求人・採用担当者へのインタビュー
+            実際にお店の求人担当者へのインタビュー
           </h3>
           <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-            面接・給与担当の松本マネージャーと、女性相談窓口のあおいスタッフが信太山新地のリアルな現場実態に本音で回答しました。
+            面接・給与担当の木村マネージャーと、料亭直営の女性サポート担当さくらスタッフがリアルな現場実態に本音で回答しました。
           </p>
         </div>
 
@@ -188,7 +201,7 @@ export default function RecruiterInterviewSection() {
               👨‍💼
             </div>
             <div className="text-[11px] leading-tight">
-              <span className="font-bold text-zinc-900 block">松本MG</span>
+              <span className="font-bold text-zinc-900 block">木村MG</span>
               <span className="text-zinc-500 text-[10px]">採用担当12年</span>
             </div>
           </div>
@@ -198,7 +211,7 @@ export default function RecruiterInterviewSection() {
               🌸
             </div>
             <div className="text-[11px] leading-tight">
-              <span className="font-bold text-zinc-900 block">あおい</span>
+              <span className="font-bold text-zinc-900 block">さくら</span>
               <span className="text-zinc-500 text-[10px]">女性相談8年</span>
             </div>
           </div>
@@ -306,7 +319,7 @@ export default function RecruiterInterviewSection() {
       <div className="mt-6 pt-5 border-t border-rose-100 text-center text-xs text-zinc-500 flex flex-col sm:flex-row items-center justify-center gap-2">
         <span className="inline-flex items-center gap-1 font-bold text-rose-700">
           <LucideIcon name="ShieldCheck" size={14} />
-          旅館現場ヒアリング実施済み・最新実態掲載
+          店舗スタッフ直接確認済み・最新実態掲載
         </span>
         <span className="hidden sm:inline text-zinc-300">|</span>
         <span>ご不明な点や個別のご相談は、公式LINEよりいつでも匿名でお問い合わせいただけます。</span>

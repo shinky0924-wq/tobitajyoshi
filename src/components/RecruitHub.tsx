@@ -56,7 +56,7 @@ export default function RecruitHub({
     return () => window.removeEventListener('select-hub-category' as any, handleCategorySelect);
   }, []);
 
-  // 12 Hub Nodes strictly mapping to user's Topic Cluster - all with 100% unique authentic Japanese photos
+  // 12 Hub Nodes strictly mapping to user's Topic Cluster
   const clusterItems: HubClusterItem[] = [
     {
       id: "job",
@@ -64,16 +64,16 @@ export default function RecruitHub({
       number: "01",
       emoji: "🍵",
       title: "仕事内容",
-      tagline: "コース15分〜60分・仲居さんマッチング・絶対ゴム着用・掃除不要",
-      badge: "常連様多数",
+      tagline: "玄関で笑顔で手を振ってサービス・お酒一切不要",
+      badge: "手を振ってサービス",
       badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
       icon: "HeartHandshake",
-      image: "/images/ryokan_working_woman_1792485020272.jpg",
-      summary: "店先顔見せなし・個室待機。仲居さんがマッチング＆内線電話でお部屋へ。基本サービス（会話・キス・生フェラ・ゴム着用挿入）。タイマー計測は仲居さんが行い内線ワンコールで終了。部屋の片付けや掃除は仲居さん担当で手伝い不要。",
-      keyPoints: ["1コース15分〜60分（延長あり）", "絶対ゴム着用・嫌な要求は即中断OK", "片付け・掃除は仲居さん担当で不要"],
+      image: "/images/tobita_job_guide_tea_1788153000519.jpg",
+      summary: "玄関の上がり框に座って笑顔で手を振って、お部屋でサービス！声掛けや客引きは仲居さんが担当。お酒一切不要、営業連絡なし、1回15〜20分の安心接客。",
+      keyPoints: ["玄関で笑顔で手を振ってサービス", "声掛け・客引きは仲居さんが担当", "お酒一切不要・営業LINEゼロ"],
       featuredArticles: [
-        { slug: "shinodayama-job-guide", title: "信太山新地のお仕事内容と1回の接客の流れ", tag: "お仕事ガイド" },
-        { slug: "shinodayama-non-alcoholic", title: "お酒不要・短時間接客で稼げる理由", tag: "ノンアル" }
+        { slug: "tobita-job-guide", title: "飛田新地のお仕事内容と1日の流れ", tag: "お仕事ガイド" },
+        { slug: "tobitashinchi-non-alcoholic", title: "お酒が飲めなくても稼げる理由", tag: "ノンアル" }
       ]
     },
     {
@@ -82,16 +82,16 @@ export default function RecruitHub({
       number: "02",
       emoji: "💰",
       title: "給料・待遇",
-      tagline: "15分3,800円・時給1万保証・即日全額日払い＆天引きゼロ・個室寮完備",
-      badge: "即日日払い・天引き0円",
-      badgeColor: "bg-amber-100 text-amber-900 border-amber-300",
+      tagline: "売上50%完全バック・全額即日現金手渡し",
+      badge: "即日日払い",
+      badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
       icon: "Coins",
-      image: "/images/col_salary_yen_1792463652387.jpg",
-      summary: "信太山新地の当店なら15分単位の明確な給料体系（15分3,800円、時給換算約15,200円）。時給1万円保証や日給8〜10万円保証完備。退勤時にその場で全額現金手渡し。さらに待機料・厚生費などの天引き完全0円、家具家電付き個室寮や往復交通費支給など手厚い待遇でお迎えします。",
-      keyPoints: ["15分3,800円（時給換算約15,200円）・即日全額日払い", "時給1万保証・日給8〜10万円保証完備", "雑費・天引き完全0円＆家具家電付き個室寮・交通費全額"],
+      image: "/images/tobita_salary_calculator_1788153012478.jpg",
+      summary: "飛田新地の当店では売上50%完全バック。退勤時に全額現金手渡し支給。雑費・待機料などの不当な天引きは一切ありません。",
+      keyPoints: ["売上50%完全バック", "即日全額現金手渡し", "雑費・天引き0円"],
       featuredArticles: [
-        { slug: "shinodayama-salary-system", title: "給与システムと高収入の仕組み", tag: "給料明細" },
-        { slug: "shinodayama-dormitory-relocation", title: "個室寮完備・全国交通費支給の待遇詳細", tag: "福利厚生" }
+        { slug: "tobitashinchi-salary-system", title: "給与システムと売上50%バックの仕組み", tag: "給料明細" },
+        { slug: "tobitashinchi-10million-savings", title: "飛田新地で1,000万円貯金した女性の実例", tag: "貯金実績" }
       ]
     },
     {
@@ -100,16 +100,16 @@ export default function RecruitHub({
       number: "03",
       emoji: "🔰",
       title: "未経験",
-      tagline: "在籍キャストの約90%が夜職完全初心者・20〜40代歓迎",
+      tagline: "在籍キャストの約90%が夜職完全初心者",
       badge: "初心者歓迎",
       badgeColor: "bg-pink-100 text-rose-700 border-pink-200",
       icon: "Sparkles",
-      image: "/images/hub_beginner_cast_1792485407920.jpg",
-      summary: "夜職経験ゼロ・主婦・学生・OL多数在籍。20代・30代はもちろん40代（45歳位まで）も積極採用。先輩スタッフが丁寧に伴走します。",
-      keyPoints: ["在籍女性の約9割が未経験", "20代〜40代幅広く歓迎", "営業活動・写メ日記不要"],
+      image: "/images/tobita_beginner_support_1788153037569.jpg",
+      summary: "飛田新地の当店では在籍女性の約9割が完全未経験スタート。女性専任スタッフと優しい仲居さんがマンツーマンで寄り添い、初日から安心稼働。",
+      keyPoints: ["在籍9割が未経験スタート", "専任女性スタッフ常駐", "実技研修一切なし"],
       featuredArticles: [
-        { slug: "shinodayama-beginner-guide", title: "未経験の女性が知っておくべきこと", tag: "初心者向け" },
-        { slug: "shinodayama-age-and-looks", title: "年齢層と未経験歓迎の理由", tag: "採用基準" }
+        { slug: "tobitashinchi-beginner-guide", title: "未経験の女性が最初に知っておくべきこと", tag: "初心者向け" },
+        { slug: "tobitashinchi-age-and-looks", title: "年齢や容姿に自信がなくても採用される理由", tag: "採用基準" }
       ]
     },
     {
@@ -118,16 +118,16 @@ export default function RecruitHub({
       number: "04",
       emoji: "👑",
       title: "経験者",
-      tagline: "他新地・風俗・キャバクラからの移籍人気・高水準報酬",
+      tagline: "風俗・キャバクラからの移籍人気No.1・即戦力高収入",
       badge: "移籍歓迎",
       badgeColor: "bg-purple-100 text-purple-800 border-purple-200",
       icon: "Award",
-      image: "/images/hub_experienced_cast_1792485405837.jpg",
-      summary: "店先座りなし・Web写真なし・お風呂掃除なし・営業連絡なし。短時間コースで高回転、移籍初日から日給10万円超えを狙えます。",
-      keyPoints: ["店先顔見せなしでストレス軽減", "営業LINE・SNS更新義務なし", "15分高単価で効率稼働"],
+      image: "/images/tobita_experienced_cast_1792411797671.jpg",
+      summary: "飛田新地の当店ではWeb写真指名なし、お風呂掃除なし、休日の営業LINEなし。圧倒的な集客力で、移籍初日から日給10万円超えを狙える好環境。",
+      keyPoints: ["営業LINE・指名競争なし", "お風呂掃除・肉体労働なし", "初日から即戦力高日給"],
       featuredArticles: [
-        { slug: "shinodayama-vs-other-night-jobs", title: "他エリア・他業種との徹底比較", tag: "比較解説" },
-        { slug: "shinodayama-high-income-secrets", title: "日給10万円以上を無理なく達成する秘訣", tag: "高収入" }
+        { slug: "tobitashinchi-vs-other-night-jobs", title: "ソープ・デリヘル・キャバクラとの徹底比較", tag: "他業種比較" },
+        { slug: "tobitashinchi-stamina-mental-care-100k", title: "日給10万円以上を無理なくキープする秘訣", tag: "高収入" }
       ]
     },
     {
@@ -136,16 +136,16 @@ export default function RecruitHub({
       number: "05",
       emoji: "📋",
       title: "募集要項",
-      tagline: "20歳以上限定・詳しいお仕事条件一覧・即日体入OK",
-      badge: "条件一覧",
-      badgeColor: "bg-rose-100 text-rose-800 border-rose-300",
-      icon: "ClipboardList",
-      image: "/images/col_official_documents_1792465890547.jpg",
-      summary: "信太山新地 老舗旅館直営の募集要項。応募資格（20歳以上の女性・未経験9割歓迎）、給与システム、勤務地（和泉市）、勤務時間（10:00〜24:00自由出勤）、必要書類（顔写真付き身分証1点のみ）など詳しい条件一覧を明示。",
-      keyPoints: ["20歳以上の女性（未経験9割・20〜40代歓迎）", "履歴書不要・私服手ぶら面談＆即日体入", "顔写真付き公的身分証1点のみ（住民票不要）"],
+      tagline: "20歳以上の女性限定・安心の料亭直営募集条件",
+      badge: "20歳以上",
+      badgeColor: "bg-rose-100 text-rose-800 border-rose-200",
+      icon: "FileText",
+      image: "/images/tobita_doc_checklist_1788153025641.jpg",
+      summary: "飛田新地料理組合公認の当直営料亭の応募条件・採用基準を完全網羅。20歳以上の女性であれば未経験・初心者大歓迎。履歴書不要、手ぶら面接可能。",
+      keyPoints: ["20歳以上の女性限定", "履歴書不要・私服面接", "即日体入・全額日払い"],
       featuredArticles: [
-        { slug: "shinodayama-safe-recruitment", title: "採用基準と安心の安全管理ルール", tag: "採用基準" },
-        { slug: "shinodayama-interview-documents", title: "面接に必要な書類と当日体入の流れ", tag: "手ぶら面接" }
+        { slug: "tobitashinchi-id-requirements", title: "応募に必要な身分証と本籍地記載住民票", tag: "必要書類" },
+        { slug: "tobitashinchi-age-and-looks", title: "年齢や容姿に自信がなくても採用される理由", tag: "採用基準" }
       ]
     },
     {
@@ -153,17 +153,17 @@ export default function RecruitHub({
       path: "/flow",
       number: "06",
       emoji: "🌸",
-      title: "面接・体験入店までの流れ",
-      tagline: "履歴書不要・私服見学OK・出張面談＆即日体入対応",
+      title: "面接・体入の流れ",
+      tagline: "履歴書不要・私服見学OK・面接当日の即日体入対応",
       badge: "手ぶらOK",
       badgeColor: "bg-rose-100 text-rose-800 border-rose-200",
       icon: "Calendar",
-      image: "/images/col_trial_orient_jp_1792475594501.jpg",
-      summary: "問い合わせから希望ヒアリング、旅館見学、面接、体験入店、全額日払い受け取りまでの流れ。合わなければ即日終了OK。",
-      keyPoints: ["LINE・電話で24時間相談", "私服のまま手ぶら面接", "体験入店も通常全額日払い"],
+      image: "/images/tobita_interview_flow_1792405357895.jpg",
+      summary: "飛田新地の当店でのLINE相談から面談、店舗見学、即日体験入店、全額日払い受け取りまでの5ステップを解説。合わなければ即日終了OK。",
+      keyPoints: ["LINEで簡単予約", "私服のまま手ぶら面談", "体験入店も通常全額日払い"],
       featuredArticles: [
-        { slug: "shinodayama-interview-guide", title: "面接から体験入店までの詳しい手順", tag: "応募手順" },
-        { slug: "shinodayama-trial-guide", title: "体験入店当日の持ち物と心構え", tag: "体入ガイド" }
+        { slug: "tobitashinchi-interview-guide", title: "面接から体験入店までの詳しい手順", tag: "応募手順" },
+        { slug: "tobitashinchi-trial-guide", title: "体験入店当日の持ち物と心構え", tag: "体入ガイド" }
       ]
     },
     {
@@ -172,16 +172,16 @@ export default function RecruitHub({
       number: "07",
       emoji: "⏰",
       title: "働き方",
-      tagline: "完全自由出勤制・週1日〜・毎月20日エリア一斉定休日",
+      tagline: "完全自由出勤制・週1日〜・短時間・OL副業対応",
       badge: "自由出勤",
       badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
       icon: "Clock",
-      image: "/images/col_double_work_jp_1792475554864.jpg",
-      summary: "完全自由出勤制。週1日〜、お昼だけ、本業や育児の合間など柔軟にシフト調整可能。毎月20日の一斉定休日は確実な休養日です。",
-      keyPoints: ["週1日〜・短時間・マイペースOK", "毎月20日エリア一斉定休日", "出勤ノルマ・ペナルティ一切なし"],
+      image: "/images/tobita_shift_schedule_1788153063163.jpg",
+      summary: "飛田新地の当店では10:00〜24:00の間で完全自由出勤。週1日〜、朝シフト（10:00〜17:00大歓迎）、本業終わりの夜シフトなど都合に合わせて稼働可能。",
+      keyPoints: ["週1日〜・短時間・月1回OK", "朝シフト（10:00〜17:00）大歓迎", "出勤ノルマ・ペナルティ一切なし"],
       featuredArticles: [
-        { slug: "shinodayama-double-work-lifestyle", title: "主婦・OLのWワーク掛け持ち成功術", tag: "Wワーク" },
-        { slug: "shinodayama-monthly-20-holiday", title: "「毎月20日」の一斉定休日と健康管理", tag: "定休日" }
+        { slug: "tobitashinchi-double-work-lifestyle", title: "OL・会社員のWワーク副業成功術", tag: "Wワーク" },
+        { slug: "tobitashinchi-daytime-shift-advantage", title: "朝シフト（10:00〜17:00）が人気の理由と稼ぎやすさ", tag: "朝シフト" }
       ]
     },
     {
@@ -190,16 +190,16 @@ export default function RecruitHub({
       number: "08",
       emoji: "🏮",
       title: "お店選び",
-      tagline: "集客力の格差と半年ルール！最初のお店選びが最重要",
-      badge: "集客力＆半年ルール",
-      badgeColor: "bg-amber-100 text-amber-900 border-amber-300",
+      tagline: "メイン通り・青春通り・大門通りの特徴と直営店",
+      badge: "直営安心",
+      badgeColor: "bg-indigo-100 text-indigo-800 border-indigo-200",
       icon: "Store",
-      image: "/images/col_secure_ryotei_1792475628730.jpg",
-      summary: "信太山新地はお店によって集客力が全く異なります。さらに一度入店すると他店への移籍が半年間制限される【半年ルール】があるため、最初のお店選びは慎重にしなければいけません。エリア屈指の集客力と盤石な顧客層を誇る老舗直営の当店なら、初日から安心してしっかり稼げます。",
-      keyPoints: ["店舗による集客力の大きな格差（人気店と閑古鳥店）", "他店へ移籍できない【半年ルール】があるためお店選びが最重要", "エリア屈指の集客力と常連基盤を誇る老舗直営の当店"],
+      image: "/images/tobita_street_lanterns_1788153077449.jpg",
+      summary: "青春通り・メイン通りなど通りごとの客層や年齢層を比較。飛田新地の当グループでは複数直営店を展開し、あなたにぴったりな店舗で働いていただけます。",
+      keyPoints: ["通りごとの年齢層・客層を比較", "グループ直営で中抜き詐欺ゼロ", "雰囲気が合わなければ店舗変更OK"],
       featuredArticles: [
-        { slug: "shinodayama-ryokan-guide", title: "信太山新地のお店選び・集客力と半年ルールの真実", tag: "お店選び" },
-        { slug: "shinodayama-nakai-job-guide", title: "仲居業務の仕事内容と求人詳細", tag: "仲居求人" }
+        { slug: "tobitashinchi-street-differences-recruitment", title: "青春通りとメイン通りの違いと選び方", tag: "通り比較" },
+        { slug: "tobitashinchi-scout-fraud-avoidance-safe-recruitment", title: "悪質スカウト・求人詐欺の見分け方", tag: "防犯対策" }
       ]
     },
     {
@@ -208,16 +208,16 @@ export default function RecruitHub({
       number: "09",
       emoji: "🏠",
       title: "寮・出稼ぎ",
-      tagline: "家具家電付きマンション個室寮・全国往復交通費支給",
+      tagline: "家具家電付き個室マンション寮・往復交通費全額支給",
       badge: "個室寮完備",
       badgeColor: "bg-sky-100 text-sky-800 border-sky-200",
       icon: "Home",
-      image: "/images/col_dorm_interior_1792463651469.jpg",
-      summary: "家電・生活用品完備の個室マンション寮（出稼ぎ1日0〜2,000円と低額）。新幹線・飛行機等の往復交通費全額支給。初日の駅送迎あり。",
-      keyPoints: ["完全個室（エアコン・Wi-Fi完備）", "新幹線・飛行機往復交通費支給", "初日の駅送迎・挨拶サポート"],
+      image: "/images/tobita_luxury_room_1788153103866.jpg",
+      summary: "飛田新地の当グループでは天王寺・難波近郊にオートロック完全個室マンション寮を完備。即日カバン1つで入居可。往復交通費も全額支給。",
+      keyPoints: ["完全個室オートロック（相部屋なし）", "テレビ・冷蔵庫・Wi-Fi完備", "往復交通費全額支給（全国対応）"],
       featuredArticles: [
-        { slug: "shinodayama-housing-support", title: "個室寮の設備・セキュリティと入居手順", tag: "個室寮" },
-        { slug: "shinodayama-out-of-town-support", title: "全国からの短期出稼ぎ・交通費支給ルール", tag: "出稼ぎ" }
+        { slug: "tobitashinchi-housing-support", title: "個室寮の設備・セキュリティと入居手順", tag: "個室寮" },
+        { slug: "local-travel-work-hotel-support", title: "地方からの短期出稼ぎ・交通費支給ルール", tag: "出稼ぎ" }
       ]
     },
     {
@@ -226,16 +226,16 @@ export default function RecruitHub({
       number: "10",
       emoji: "🤫",
       title: "身バレ・安全",
-      tagline: "店先顔見せなし・旅館個室待機・泥酔客入店拒否",
+      tagline: "ネット写真ゼロ・完全源氏名・住民税普通徴収対策",
       badge: "秘密厳守",
       badgeColor: "bg-cyan-100 text-cyan-800 border-cyan-200",
       icon: "EyeOff",
-      image: "/images/col_privacy_safe_1792463653857.jpg",
-      summary: "店先での顔見せが一切なく、個室や専用スタンド待機。Web写真掲載ゼロ、完全源氏名。全室シャワー完備・ゴム着用徹底・泥酔客拒否。",
-      keyPoints: ["店先顔見せなし・個室待機", "全室シャワー・ゴム着用徹底", "住民税の普通徴収で会社バレ防止"],
+      image: "/images/tobita_wwork_privacy_1788153051081.jpg",
+      summary: "街全体で写真撮影全面禁止。当店のWeb掲載ゼロ、完全源氏名、郵便物ゼロ。さらに昼職の会社に副業が発覚しない普通徴収申告もサポート。",
+      keyPoints: ["ネット・パネル写真掲載ゼロ", "本名非公開・源氏名徹底", "住民税の普通徴収で会社バレ防止"],
       featuredArticles: [
-        { slug: "shinodayama-privacy-guide", title: "誰にも知られずに働くための身バレ防止策", tag: "身バレ対策" },
-        { slug: "shinodayama-safety-rules", title: "安全管理基準と飲酒者拒否ルール", tag: "安全対策" }
+        { slug: "tobitashinchi-privacy-guide", title: "誰にも知られずに働くための身バレ防止策", tag: "身バレ対策" },
+        { slug: "tobitashinchi-tax-guide", title: "副業が会社にバレない住民税・確定申告手順", tag: "税金対策" }
       ]
     },
     {
@@ -244,16 +244,16 @@ export default function RecruitHub({
       number: "11",
       emoji: "💡",
       title: "よくある質問 FAQ",
-      tagline: "信太山新地の疑問を網羅・100選Q&A",
-      badge: "100選",
+      tagline: "業界最多クラス全119問・8大テーマ体系化Q&A",
+      badge: "全119問",
       badgeColor: "bg-orange-100 text-orange-800 border-orange-200",
       icon: "HelpCircle",
-      image: "/images/shinodayama_advisor_sakura_1792225964799.jpg",
-      summary: "顔見せなし、給料、保証、20日定休日、出稼ぎ、託児所、仲居求人など、応募前の疑問に現場スタッフが忖度なしの本音で回答。",
-      keyPoints: ["信太山新地特有の疑問を網羅", "カテゴリ別で検索可能", "現場スタッフによる本音回答"],
+      image: "/images/tobita_security_shield_1788153117089.jpg",
+      summary: "給料、生理、年齢、客層、服装、身バレ、退店など、応募前の疑問全119問に現場スタッフが忖度なしの本音で回答しています。",
+      keyPoints: ["業界最多クラス全119問を網羅", "8大カテゴリ別で検索可能", "現場スタッフによる本音回答"],
       featuredArticles: [
-        { slug: "shinodayama-safe-recruitment", title: "安全管理とよくある質問総まとめ", tag: "よくある質問" },
-        { slug: "shinodayama-faq-guide", title: "信太山新地求人のFAQ解説", tag: "Q&A" }
+        { slug: "tobita-safe-recruitment", title: "安全管理とよくある質問総まとめ", tag: "よくある質問" },
+        { slug: "tobitashinchi-training-lecture-no-practical-exam", title: "新人研修の実態と口頭講習の理由", tag: "研修実態" }
       ]
     },
     {
@@ -262,16 +262,16 @@ export default function RecruitHub({
       number: "12",
       emoji: "📚",
       title: "お仕事コラム",
-      tagline: "信太山新地の就労環境・給与・制度の解説記事",
-      badge: "解説多数",
+      tagline: "100本以上の解説記事・テーマ別実務ノウハウ",
+      badge: "100本超",
       badgeColor: "bg-rose-100 text-rose-800 border-rose-200",
       icon: "BookOpen",
-      image: "/images/shinodayama_hero_banner_1792225964954.jpg",
-      summary: "信太山新地求人に関するリアルな給料実績、待機システム、15分コースの稼ぎ方、出稼ぎ体験談など専門記事をテーマ別に網羅。",
-      keyPoints: ["信太山新地専門の解説記事", "現役キャスト・スタッフの実務知恵", "カテゴリ・キーワードで検索可能"],
+      image: "/images/tobita_soft_hero_1782370495398.jpg",
+      summary: "飛田新地求人に関するリアルな給料実績、稼ぎ方のコツ、接客マナー、体験談など、100本超の専門記事をテーマ別に網羅。",
+      keyPoints: ["100本超の専門記事を掲載", "現役キャスト・スタッフの実務知恵", "カテゴリ・キーワードで検索可能"],
       featuredArticles: [
-        { slug: "shinodayama-job-guide", title: "信太山新地求人の総合解説ガイド", tag: "人気コラム" },
-        { slug: "shinodayama-salary-system", title: "給与システムと高収入の秘密", tag: "給与解説" }
+        { slug: "tobita-job-guide", title: "飛田新地求人の総合解説ガイド", tag: "人気コラム" },
+        { slug: "tobitashinchi-salary-system", title: "給与システムと高収入の秘密", tag: "給与解説" }
       ]
     }
   ];
@@ -304,27 +304,18 @@ export default function RecruitHub({
         <div className="text-center max-w-3xl mx-auto mb-8 md:mb-12">
           <div className="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 text-xs font-black px-4 py-1.5 rounded-full mb-3.5 shadow-2xs border border-rose-200/80">
             <LucideIcon name="Compass" size={14} className="text-rose-600" />
-            <span>信太山新地求人　総合ガイド（全12テーマ）</span>
+            <span>公式分野別案内（全12カテゴリー）</span>
           </div>
           
           <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-zinc-900 leading-tight mb-4 tracking-tight">
-            自分が知りたい情報から、合ったテーマを探せる<br className="hidden sm:inline" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700">
-              信太山新地求人 公式・分野別ガイド
+              飛田新地求人 総合ガイド
             </span>
           </h2>
           
-          <div className="font-sans text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-2xl mx-auto space-y-3">
-            <p>
-              仕事内容・給料や待遇・未経験者向け情報・経験者向け情報・採用基準・面接の流れ・働き方・お店選び（集客力・半年ルール）・寮・身バレ対策など、求人に関する疑問や不安を12の専門テーマに分けて詳しく解説しています。
-            </p>
-            <p>
-              初めてお仕事を探す方も、経験を活かして新しいお店を探している方も、知りたいテーマから必要な情報をご覧いただけます。
-            </p>
-            <p className="text-zinc-500">
-              各ガイドカードから、詳しい解説・条件・確認しておきたいポイントをご確認ください。
-            </p>
-          </div>
+          <p className="font-sans text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-2xl mx-auto">
+            仕事内容・給料・未経験・経験者・面接の流れ・働き方・お店選び・寮・身バレ防止など、知りたい疑問を12のテーマに体系化。各カードから詳しい解説や詳細情報をご覧いただけます。
+          </p>
         </div>
 
         {/* Category Filter Pills */}
@@ -349,13 +340,13 @@ export default function RecruitHub({
             <button
               type="button"
               onClick={() => setActiveCategory('all')}
-              className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
                 activeCategory === 'all'
-                  ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/20'
+                  ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/25 ring-2 ring-rose-300'
                   : 'bg-white text-zinc-700 hover:bg-rose-50 hover:text-rose-600 border border-gray-200'
               }`}
             >
-              <span>すべて (全12テーマ)</span>
+              <span>✨ すべて (全12テーマ)</span>
             </button>
 
             {clusterItems.map((cat) => (
@@ -363,9 +354,9 @@ export default function RecruitHub({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
                   activeCategory === cat.id
-                    ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/20'
+                    ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/25 ring-2 ring-rose-300'
                     : 'bg-white text-zinc-700 hover:bg-rose-50 hover:text-rose-600 border border-gray-200'
                 }`}
               >
@@ -389,37 +380,37 @@ export default function RecruitHub({
               id={`hub-cluster-${cat.id}`}
             >
               <div>
-                {/* Image Banner (Clickable to Topic Page) */}
+                {/* Image Banner (Clickable) */}
                 <div
                   onClick={() => handleCardClick(cat)}
+                  className="relative h-40 overflow-hidden bg-rose-50 cursor-pointer select-none group/img"
+                  role="button"
+                  tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       handleCardClick(cat);
                     }
                   }}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${cat.title}の詳しいページを見る`}
-                  className="relative h-44 overflow-hidden bg-rose-50 cursor-pointer group/img focus:outline-hidden focus:ring-2 focus:ring-rose-500"
+                  title={`「${cat.title}」の詳しい解説ページを見る`}
                 >
                   <img
                     src={cat.image}
                     alt={cat.title}
-                    className="w-full h-full object-cover group-hover/img:scale-108 transition-transform duration-500 ease-out"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       const target = e.currentTarget as HTMLImageElement;
                       target.onerror = null;
-                      target.src = '/images/shinodayama_hero_banner_1792225964954.jpg';
+                      target.src = '/images/tobita_soft_hero_1782370495398.jpg';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10 group-hover/img:from-black/90 group-hover/img:via-black/45 transition-colors duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent transition-opacity group-hover/img:from-black/85" />
 
                   {/* Top Badges */}
-                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                  <div className="absolute top-3 left-3">
                     <span className="font-mono font-black text-[10px] bg-white/95 text-rose-700 px-2 py-0.5 rounded-md shadow-xs border border-rose-200">
                       TOPIC {cat.number}
                     </span>
@@ -432,29 +423,15 @@ export default function RecruitHub({
                     </span>
                   </div>
 
-                  {/* Click Affordance Badge on Hover */}
-                  <div className="absolute top-3 right-3 opacity-0 group-hover/img:opacity-100 transition-opacity duration-200">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-black bg-rose-600 text-white px-2.5 py-1 rounded-full shadow-md">
-                      <span>詳しく見る</span>
-                      <LucideIcon name="ArrowRight" size={12} />
-                    </span>
-                  </div>
-
-                  {/* Title & Click Guide */}
-                  <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-end justify-between gap-2">
-                    <div className="flex-1">
-                      <h3 className="font-display font-black text-lg sm:text-xl text-white tracking-tight drop-shadow-sm flex items-center gap-1.5 group-hover/img:text-rose-200 transition-colors">
-                        <span>{cat.emoji}</span>
-                        <span>{cat.title}</span>
-                      </h3>
-                      <p className="text-[11px] text-zinc-100 font-medium line-clamp-1 drop-shadow-xs">
-                        {cat.tagline}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-[10px] font-bold text-white/90 bg-white/20 backdrop-blur-xs px-2 py-1 rounded-lg group-hover/img:bg-rose-600 group-hover/img:text-white transition-all flex items-center gap-1">
-                      <span>タップして開く</span>
-                      <LucideIcon name="ChevronRight" size={11} />
-                    </span>
+                  {/* Title */}
+                  <div className="absolute bottom-2.5 left-3.5 right-3.5">
+                    <h3 className="font-display font-black text-lg sm:text-xl text-white tracking-tight drop-shadow-sm flex items-center gap-1.5 flex-wrap">
+                      <span>{cat.emoji}</span>
+                      <span>{cat.title}</span>
+                    </h3>
+                    <p className="text-[11px] text-zinc-100 font-medium line-clamp-2 leading-snug drop-shadow-xs mt-0.5">
+                      {cat.tagline}
+                    </p>
                   </div>
                 </div>
 
@@ -509,9 +486,9 @@ export default function RecruitHub({
                   onClick={() => handleCardClick(cat)}
                   className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:shadow-md"
                 >
-                  <LucideIcon name={cat.icon} size={14} />
-                  <span>「{cat.title}」の詳しい解説を見る</span>
-                  <LucideIcon name="ArrowRight" size={13} />
+                  <LucideIcon name={cat.icon} size={14} className="shrink-0" />
+                  <span className="truncate">「{cat.title}」の詳しい解説を見る</span>
+                  <LucideIcon name="ArrowRight" size={13} className="shrink-0" />
                 </button>
               </div>
             </motion.div>
@@ -528,14 +505,14 @@ export default function RecruitHub({
                 className="inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white text-[11px] font-black px-3 py-1 rounded-full mb-3 shadow-2xs cursor-pointer transition-colors"
               >
                 <LucideIcon name="Target" size={13} />
-                <span>あなたにぴったりの働き方・タイプ別ガイド</span>
+                <span>求人サイト比較＆目的・属性別求人ガイド</span>
                 <LucideIcon name="ChevronRight" size={12} />
               </button>
               <h3 className="font-display font-black text-xl sm:text-2xl text-white tracking-tight mb-2">
-                「未経験」「高収入」「週1日」「短期」「寮付き」「Wワーク」「20代」「30代・40代」から選ぶ
+                「未経験」「高収入」「週1日」「短期」「寮付き」「Wワーク」「20代」「30代」から選ぶ
               </h3>
               <p className="text-xs sm:text-sm text-rose-100 leading-relaxed mb-4">
-                「自分に合う働き方はどれ？」「未経験や副業でも大丈夫？」など、あなたの生活スタイルや希望条件にぴったりの働き方をご紹介しています。
+                飛田新地の求人サイトや他業種との待遇差、あなたの希望条件にぴったりの働き方を徹底比較しています。
               </p>
               
               <div className="flex flex-wrap gap-1.5">
@@ -547,7 +524,7 @@ export default function RecruitHub({
                   { label: '個室寮付き', slug: 'dormitory' },
                   { label: 'Wワーク', slug: 'double-work' },
                   { label: '20代向け', slug: 'age-20s' },
-                  { label: '30代・40代向け', slug: 'age-30s' },
+                  { label: '30代向け', slug: 'age-30s' },
                 ].map((tag) => (
                   <button
                     key={tag.slug}
@@ -569,7 +546,7 @@ export default function RecruitHub({
                 id="recruit-hub-compare-btn"
               >
                 <LucideIcon name="Scale" size={16} />
-                <span>タイプ別の働き方を見る</span>
+                <span>求人比較特集を見る</span>
                 <LucideIcon name="ChevronRight" size={16} />
               </button>
             </div>

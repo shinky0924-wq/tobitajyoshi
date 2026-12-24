@@ -67,7 +67,7 @@ export function injectMetaIntoHtml(baseHtml: string, meta: {
   upsertMeta('property', 'og:description', escapedDesc);
   upsertMeta('property', 'og:url', escapedUrl);
   upsertMeta('property', 'og:type', type);
-  upsertMeta('property', 'og:site_name', '信太山新地求人');
+  upsertMeta('property', 'og:site_name', '飛田新地求人');
   upsertMeta('property', 'og:image', escapedImage);
   upsertMeta('property', 'og:image:secure_url', escapedImage);
   upsertMeta('property', 'og:image:type', 'image/jpeg');
@@ -80,18 +80,18 @@ export function injectMetaIntoHtml(baseHtml: string, meta: {
   upsertMeta('name', 'twitter:description', escapedDesc);
   upsertMeta('name', 'twitter:image', escapedImage);
   upsertMeta('name', 'twitter:image:alt', escapedTitle);
-  upsertMeta('name', 'twitter:site', '@shinodayamagirls');
+  upsertMeta('name', 'twitter:site', '@tobitagirls');
 
   return html;
 }
 
-export function toAbsoluteImageUrl(imagePath: string, domain = 'https://osaka-shinodayamashinchi-recruit.com'): string {
+export function toAbsoluteImageUrl(imagePath: string, domain = 'https://tobitashinchi-recruit.com'): string {
   if (!imagePath) {
     return `${domain}/images/japanese_hero_banner.jpg`;
   }
   let clean = imagePath.trim();
-  if (clean.includes('shinodayamashinchi.pages.dev')) {
-    clean = clean.replace(/https?:\/\/[a-z0-9-]+\.pages\.dev/g, domain);
+  if (clean.includes('tobitashinchi.pages.dev')) {
+    clean = clean.replace(/https?:\/\/tobitashinchi\.pages\.dev/g, domain);
   }
   let fullUrl = '';
   if (clean.startsWith('http://') || clean.startsWith('https://')) {
@@ -108,8 +108,8 @@ async function main() {
   const rootDir = process.cwd();
   const distDir = path.join(rootDir, 'dist');
   const articlesFile = path.join(rootDir, 'data', 'blogArticles.json');
-  // Default to custom domain osaka-shinodayamashinchi-recruit.com
-  const baseDomain = process.env.DEPLOY_DOMAIN || 'https://osaka-shinodayamashinchi-recruit.com';
+  // Default to custom domain tobitashinchi-recruit.com
+  const baseDomain = process.env.DEPLOY_DOMAIN || 'https://tobitashinchi-recruit.com';
 
   if (!fs.existsSync(distDir)) {
     console.warn('⚠️ dist directory not found. Please run vite build first.');
@@ -142,13 +142,12 @@ async function main() {
   }
 
   const blogListHtml = injectMetaIntoHtml(baseHtml, {
-    title: 'お仕事コラム一覧 | 信太山新地求人【公式求人】',
-    description: '信太山新地のお仕事コラム・お役立ち情報一覧。店先顔見せなし、給料システム、面接対策、身バレ防止、未経験からの働き方などを詳しく解説しています。',
+    title: 'お仕事コラム一覧 | 飛田新地求人【公式求人】',
+    description: '飛田新地のお仕事コラム・お役立ち情報一覧。給料システム、面接対策、身バレ防止、未経験からの働き方などを詳しく解説しています。',
     imageUrl: toAbsoluteImageUrl('/images/col_ryotei_flow_1789107427433.jpg', baseDomain),
     url: `${baseDomain}/blog`,
     type: 'website'
   });
-
   // Both directory index.html and direct .html for instant zero-redirect serving on Cloudflare Pages
   fs.writeFileSync(path.join(blogListDir, 'index.html'), blogListHtml, 'utf-8');
   fs.writeFileSync(path.join(distDir, 'blog.html'), blogListHtml, 'utf-8');
@@ -166,7 +165,7 @@ async function main() {
     const fullImageUrl = toAbsoluteImageUrl(article.eyeCatch, baseDomain);
 
     const articleUrl = `${baseDomain}/blog/${article.slug}`;
-    const articleTitle = `${article.title} | 信太山新地求人`;
+    const articleTitle = `${article.title} | 飛田新地求人`;
     const articleDesc = article.summary || `${article.title}についての詳しい解説記事です。`;
 
     const articleHtml = injectMetaIntoHtml(baseHtml, {

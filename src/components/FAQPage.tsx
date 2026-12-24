@@ -78,7 +78,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
   // Update page title and meta for SEO
   useEffect(() => {
     const originalTitle = document.title;
-    document.title = '信太山新地求人 FAQ（全119問）｜8大目的別よくある質問集【公式】';
+    document.title = '飛田新地求人 FAQ（全119問）｜8大目的別よくある質問集【公式】';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     return () => {
@@ -151,7 +151,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
       'name': `【${item.searchIntentCategoryLabel}】${item.searchQuery}（${item.question}）`,
       'acceptedAnswer': {
         '@type': 'Answer',
-        'text': `${item.directConclusion}\n\n【詳細解説】${item.answer}\n\n【要点まとめ】${item.keyTakeaways.join(' / ')}`
+        'text': `${item.keyTakeaways.join(' / ')}\n\n${item.answer}`
       }
     }));
 
@@ -169,25 +169,25 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
       '@graph': [
         {
           '@type': 'BreadcrumbList',
-          '@id': 'https://osaka-shinodayamashinchi-recruit.com/faq#breadcrumb',
+          '@id': 'https://tobitashinchi-recruit.com/faq#breadcrumb',
           'itemListElement': [
             {
               '@type': 'ListItem',
               'position': 1,
-              'name': '信太山新地求人トップ',
-              'item': 'https://osaka-shinodayamashinchi-recruit.com/'
+              'name': '飛田新地求人トップ',
+              'item': 'https://tobitashinchi-recruit.com/'
             },
             {
               '@type': 'ListItem',
               'position': 2,
-              'name': '信太山新地求人FAQ（全119問・8大目的別）',
-              'item': 'https://osaka-shinodayamashinchi-recruit.com/faq'
+              'name': '飛田新地求人FAQ（全119問・8大目的別）',
+              'item': 'https://tobitashinchi-recruit.com/faq'
             }
           ]
         },
         {
           '@type': 'FAQPage',
-          '@id': 'https://osaka-shinodayamashinchi-recruit.com/faq#faq',
+          '@id': 'https://tobitashinchi-recruit.com/faq#faq',
           'mainEntity': [...highIntentEntities, ...standardEntities]
         }
       ]
@@ -216,7 +216,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
             <span>求人トップ</span>
           </button>
           <span className="text-zinc-300">/</span>
-          <span className="text-zinc-800 font-bold">信太山新地求人 FAQ</span>
+          <span className="text-zinc-800 font-bold">飛田新地求人 FAQ</span>
           {selectedCategory !== 'all' && (
             <>
               <span className="text-zinc-300">/</span>
@@ -231,12 +231,12 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
         <div className="text-center max-w-3xl mx-auto mb-10 md:mb-12">
           <div className="inline-flex items-center gap-2 bg-rose-100 text-secondary text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full mb-4 shadow-xs">
             <LucideIcon name="HelpCircle" size={15} />
-            <span>信太山新地求人 FAQ（全119問・8大テーマ体系化）</span>
+            <span>飛田新地求人 FAQ（全119問・8大テーマ体系化）</span>
           </div>
 
           <h1 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-[#2c1810] leading-tight mb-4">
             疑問や不安をすべて解消する<br />
-            <span className="text-secondary">信太山新地求人 119問FAQ</span>
+            <span className="text-secondary">飛田新地求人 119問FAQ</span>
           </h1>
 
           <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-600 leading-relaxed mb-4">
@@ -244,11 +244,34 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
             応募前に女の子から寄せられる119のリアルな疑問に、現場の実務基準に基づき本音で回答しています。
           </p>
 
-          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-zinc-500 bg-white border border-rose-100 px-3.5 py-1.5 rounded-full shadow-2xs">
-            <LucideIcon name="CheckCircle2" size={13} className="text-emerald-600" />
-            <span>2026年最新求人実務基準で監修済み</span>
-            <span className="text-zinc-300">|</span>
-            <span>女性専任スタッフ常駐</span>
+          {/* Advisor Reassurance Quick Card */}
+          <div className="mt-6 mb-2 p-4 sm:p-5 bg-white/90 rounded-2xl border border-rose-200 shadow-sm flex flex-col sm:flex-row items-center gap-4 text-left">
+            <img 
+              src={CONSULTANT_AVATAR_URL} 
+              alt="女性サポート担当 さくら" 
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-rose-200 shadow-sm shrink-0" 
+            />
+            <div className="flex-1 text-center sm:text-left">
+              <div className="inline-block bg-rose-100 text-rose-700 text-[10px] font-black px-2 py-0.5 rounded-full mb-1">
+                女性相談スタッフより
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">
+                「こんなこと聞いてもいいのかな？」という不安もすべて解決します。
+              </p>
+              <p className="text-[11px] text-zinc-500 mt-0.5 leading-relaxed">
+                気になる質問のタブをタップするか、下の検索窓からキーワードで探せます。直接LINEでの質問も大歓迎です。
+              </p>
+            </div>
+            {onCtaclick && (
+              <button
+                type="button"
+                onClick={onCtaclick}
+                className="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <LucideIcon name="MessageCircle" size={14} className="fill-white" />
+                <span>LINEで相談</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -260,13 +283,13 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-black text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full mb-2">
                 <LucideIcon name="Search" size={13} />
-                <span>ユーザーが実際に検索している4大疑問</span>
+                <span>応募前によくいただく4大疑問</span>
               </div>
               <h2 className="font-display font-black text-lg sm:text-xl text-zinc-900">
                 「初心者・給料・働き方・不安」の最重要Q&A
               </h2>
               <p className="text-xs sm:text-sm text-zinc-600 mt-1">
-                応募前に特に検索されているリアルな質問に、具体的な数字と事実で回答しています。
+                応募前によくいただくリアルな質問に、具体的な数字と事実で回答しています。
               </p>
             </div>
 
@@ -368,16 +391,6 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
                               A.
                             </span>
                             <div className="flex-1 space-y-3">
-                              {faq.directConclusion && (
-                                <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-xl p-3 text-emerald-950 font-bold text-xs sm:text-sm flex items-start gap-2 shadow-2xs">
-                                  <LucideIcon name="CheckCircle2" size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                                  <div>
-                                    <span className="text-[10px] font-black text-emerald-700 block uppercase tracking-wider mb-0.5">3秒でわかる要点・結論</span>
-                                    <span>{faq.directConclusion}</span>
-                                  </div>
-                                </div>
-                              )}
-
                               {faq.keyTakeaways && faq.keyTakeaways.length > 0 && (
                                 <div className="bg-rose-50/70 border border-rose-100 rounded-xl p-3 space-y-1">
                                   <div className="text-[11px] font-black text-secondary flex items-center gap-1">
@@ -401,7 +414,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
 
                               <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100">
                                 <span className="text-[11px] text-zinc-500">
-                                  信太山新地の当店ならLINEで匿名・24時間いつでも質問できます
+                                  LINEなら匿名で24時間いつでも質問できます
                                 </span>
                                 <button
                                   type="button"
@@ -415,7 +428,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
                                   className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-lg border border-rose-200 transition-colors cursor-pointer"
                                 >
                                   <LucideIcon name="MessageCircle" size={13} />
-                                  <span>信太山新地の当店へLINEで相談・応募する</span>
+                                  <span>この質問をLINEで相談する</span>
                                 </button>
                               </div>
                             </div>
@@ -441,7 +454,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
               </div>
               <div>
                 <h2 className="font-bold text-sm sm:text-base text-zinc-900">
-                  信太山新地求人 FAQ 8大テーマ体系図
+                  飛田新地求人 FAQ 8大テーマ体系図
                 </h2>
                 <p className="text-[11px] text-zinc-500">
                   知りたいテーマをクリックすると即座に絞り込まれます
@@ -801,21 +814,25 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
           <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-full overflow-hidden border-2 border-secondary/30 shadow-md transform -rotate-3 hover:rotate-0 transition-transform">
             <img 
               src={CONSULTANT_AVATAR_URL} 
-              alt="店舗採用担当 あおい" 
+              alt="店舗採用担当 さくら" 
               className="w-full h-full object-cover" 
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
               onError={(e) => {
                 const target = e.currentTarget;
-                target.onerror = null;
-                target.src = '/images/shinodayama_advisor_sakura_1792225964799.jpg';
+                if (!target.dataset.tried) {
+                  target.dataset.tried = '1';
+                  target.src = '/images/sakura_advisor_portrait_1788920514818.jpg';
+                } else {
+                  target.onerror = null;
+                }
               }}
             />
           </div>
           <div className="flex-1 text-center sm:text-left">
             <div className="inline-block bg-white text-secondary text-[11px] font-extrabold px-3 py-0.5 rounded-full border border-rose-200 mb-1.5 shadow-xs">
-              店舗採用担当 あおいより
+              店舗採用担当 さくらより
             </div>
             <p className="font-sans text-xs sm:text-sm font-semibold text-zinc-800 leading-relaxed mb-3">
               「当店は働きやすさと安心感を一番に大切にしています。どんな些細な疑問や不安も気軽にお話しくださいね」
@@ -832,7 +849,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
                 className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-black px-5 py-2.5 rounded-xl shadow-xs transition-all"
               >
                 <LucideIcon name="MessageCircle" size={16} />
-                <span>信太山新地の当店へLINEで応募・相談する（24時間受付）</span>
+                <span>公式LINEで疑問を質問する（24時間受付）</span>
               </a>
               <span className="text-[11px] text-zinc-500 font-medium">
                 ※完全匿名・相談のみOK
@@ -851,7 +868,7 @@ export default function FAQPage({ initialCategory, onNavigateHome, onCtaclick }:
             className="inline-flex items-center gap-2 bg-white hover:bg-zinc-50 text-zinc-700 hover:text-secondary text-xs sm:text-sm font-bold px-6 py-2.5 rounded-2xl border border-zinc-200 shadow-2xs transition-all"
           >
             <LucideIcon name="ArrowLeft" size={15} />
-            <span>信太山新地求人トップへ戻る</span>
+            <span>飛田新地求人トップへ戻る</span>
           </button>
         </div>
 

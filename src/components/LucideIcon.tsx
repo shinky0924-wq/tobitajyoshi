@@ -1,28 +1,30 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
 import * as LucideIcons from 'lucide-react';
 
-interface LucideIconProps extends React.SVGProps<SVGSVGElement> {
+interface LucideIconProps {
   name: string;
-  size?: number;
+  size?: number | string;
   className?: string;
+  color?: string;
+  strokeWidth?: number;
+  [key: string]: any;
 }
 
-export default function LucideIcon({ name, size = 16, className = '', ...props }: LucideIconProps) {
-  // Convert kebab-case or PascalCase to matching Lucide export
-  const formattedName = name
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
+export default function LucideIcon({ 
+  name, 
+  size = 16, 
+  className = '', 
+  color, 
+  strokeWidth = 2, 
+  ...rest 
+}: LucideIconProps) {
+  const Component = (LucideIcons as any)[name] || 
+    (LucideIcons as any)[name?.charAt(0).toUpperCase() + name?.slice(1)] || 
+    LucideIcons.Sparkles;
 
-  const IconComponent =
-    (LucideIcons as Record<string, any>)[name] ||
-    (LucideIcons as Record<string, any>)[formattedName] ||
-    LucideIcons.HelpCircle;
+  if (!Component) {
+    return null;
+  }
 
-  return <IconComponent size={size} className={className} {...props} />;
+  return <Component size={size} className={className} color={color} strokeWidth={strokeWidth} {...rest} />;
 }

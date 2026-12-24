@@ -8,8 +8,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import LucideIcon from './LucideIcon';
 
 interface HeaderProps {
-  currentTab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster';
-  onChangeTab: (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster') => void;
+  currentTab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' | 'glossary';
+  onChangeTab: (tab: 'recruit' | 'blog' | 'admin' | 'about' | 'compare' | 'faq' | 'cluster' | 'glossary') => void;
   onCtaclick: () => void;
   onScrollToSection: (sectionId: string) => void;
   onNavigateTopic?: (topicId: string) => void;
@@ -45,26 +45,27 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
 
   // 12 Official Categories under 総合ガイド (matched exactly with top page categories)
   const guideCategories = [
-    { id: 'job', name: '仕事内容', icon: 'HeartHandshake', desc: '店先顔見せなし・旅館個室待機・15分短時間コース', badge: '顔見せなし' },
-    { id: 'salary', name: '給料・待遇', icon: 'Coins', desc: '15分3,800円〜・即日日払い・天引きゼロ・個室寮・交通費全額', badge: '即日日払い・天引き0円' },
-    { id: 'beginner', name: '未経験', icon: 'Sparkles', desc: '在籍キャストの約90%が夜職完全初心者・20〜40代歓迎', badge: '初心者歓迎' },
-    { id: 'experienced', name: '経験者', icon: 'Award', desc: '他新地・風俗・キャバクラからの移籍人気・高水準報酬', badge: '移籍歓迎' },
-    { id: 'requirements', name: '募集要項', icon: 'ClipboardList', desc: '応募資格・勤務時間・給料待遇・勤務地など詳しい就労条件一覧', badge: '条件一覧' },
-    { id: 'flow', name: '面接・体験入店までの流れ', icon: 'Calendar', desc: '履歴書不要・私服見学OK・面接当日の即日体入対応', badge: '手ぶらOK' },
-    { id: 'workstyle', name: '働き方', icon: 'Clock', desc: '完全自由出勤制・週1日〜・毎月20日一斉定休日', badge: '自由出勤' },
-    { id: 'shops', name: 'お店選び', icon: 'Store', desc: '旅館直営・仲居さん案内・安心の就労環境', badge: '旅館直営' },
+    { id: 'job', name: '仕事内容', icon: 'HeartHandshake', desc: '笑顔とおもてなし接客・お酒一切不要', badge: 'お酒不要' },
+    { id: 'salary', name: '給料・待遇', icon: 'Coins', desc: '売上50%完全バック・全額即日現金手渡し', badge: '即日日払い' },
+    { id: 'beginner', name: '未経験', icon: 'Sparkles', desc: '在籍キャストの約90%が夜職完全初心者', badge: '初心者歓迎' },
+    { id: 'experienced', name: '経験者', icon: 'Award', desc: '風俗・キャバクラからの移籍人気No.1・即戦力高収入', badge: '移籍歓迎' },
+    { id: 'requirements', name: '募集要項', icon: 'FileText', desc: '20歳以上の女性限定・安心の料亭直営募集条件', badge: '20歳以上' },
+    { id: 'flow', name: '面接・体入の流れ', icon: 'Calendar', desc: '履歴書不要・私服見学OK・面接当日の即日体入対応', badge: '手ぶらOK' },
+    { id: 'workstyle', name: '働き方', icon: 'Clock', desc: '完全自由出勤制・週1日〜・短時間・OL副業対応', badge: '自由出勤' },
+    { id: 'shops', name: 'お店選び', icon: 'Store', desc: 'メイン通り・青春通り・大門通りの特徴と直営店', badge: '直営安心' },
     { id: 'dorm', name: '寮・出稼ぎ', icon: 'Home', desc: '家具家電付き個室マンション寮・往復交通費全額支給', badge: '個室寮完備' },
-    { id: 'safety', name: '身バレ・安全', icon: 'EyeOff', desc: '店先顔見せゼロ・旅館個室待機・完全源氏名', badge: '秘密厳守' },
-    { id: 'faq', name: 'よくある質問 FAQ', icon: 'HelpCircle', desc: '業界最多クラス全100問超・テーマ別体系化Q&A', badge: '100選' },
-    { id: 'blog', name: 'お仕事コラム', icon: 'BookOpen', desc: '信太山新地の働き方・給与・制度の解説記事', badge: '解説多数' },
+    { id: 'safety', name: '身バレ・安全', icon: 'EyeOff', desc: 'ネット写真ゼロ・完全源氏名・住民税普通徴収対策', badge: '秘密厳守' },
+    { id: 'faq', name: 'よくある質問 FAQ', icon: 'HelpCircle', desc: '知りたい疑問がすべてわかる・全119問のQ&A', badge: '全119問' },
+    { id: 'blog', name: 'お仕事コラム', icon: 'BookOpen', desc: '100本以上の解説記事・未経験者向けのお役立ち情報', badge: '100本超' },
   ];
 
   // Top level menu items requested by user
   const topNavLinks = [
     { name: '求人トップ', action: 'recruit', icon: 'Home' },
-    { name: '選ばれる理由', action: 'section', target: '#reasons', icon: 'ShieldCheck' },
-    { name: 'リアル体験談', action: 'section', target: '#voice', icon: 'MessageSquareHeart' },
-    { name: '募集要項', action: 'section', target: '#jobs', icon: 'ClipboardList' },
+    // 総合ガイド is handled as interactive dropdown
+    { name: '選ばれる6つの理由', action: 'section', target: '#reasons', icon: 'ShieldCheck' },
+    { name: '女性のリアル体験談', action: 'section', target: '#voice', icon: 'MessageSquareHeart' },
+    { name: '募集要項', action: 'section', target: '#requirements', icon: 'FileText' },
     { name: 'お仕事までの流れ', action: 'section', target: '#flow', icon: 'GitMerge' },
   ];
 
@@ -92,10 +93,6 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
     } else if (link.action === 'about') {
       onChangeTab('about');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (link.action === 'topic' && link.target) {
-      if (onNavigateTopic) {
-        onNavigateTopic(link.target);
-      }
     } else if (link.action === 'section' && link.target) {
       const sectionId = link.target.startsWith('#') ? link.target.substring(1) : link.target;
       if (currentTab !== 'recruit') {
@@ -160,7 +157,7 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
         }`}
       >
         <div className="flex justify-between items-center w-full px-3.5 sm:px-6 lg:px-8 max-w-[1240px] mx-auto">
-          {/* Logo: 信太山ガールズ */}
+          {/* Logo: 飛田ガールズ */}
           <a 
             href="#" 
             onClick={(e) => {
@@ -171,14 +168,12 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
             className="flex items-center gap-2 sm:gap-2.5 group cursor-pointer shrink-0"
             id="header-brand-logo"
           >
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full overflow-hidden border border-rose-200/80 shadow-sm shadow-rose-200/60 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md bg-white">
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full overflow-hidden border border-rose-200/80 shadow-sm shadow-rose-200/60 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">
               <img
-                src="/images/shinodayama_logo.svg"
-                alt="信太山ガールズ 公式ロゴ"
+                src="/favicon.png"
+                alt="飛田ガールズ アイコン"
                 className="w-full h-full object-cover"
-                width={40}
-                height={40}
-                decoding="async"
+                referrerPolicy="no-referrer"
               />
               <div className="absolute -top-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 bg-gradient-to-tr from-amber-300 to-yellow-200 rounded-full flex items-center justify-center shadow-xs border border-white">
                 <LucideIcon name="Sparkles" size={8} className="text-amber-700" />
@@ -186,15 +181,15 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
             </div>
             <div className="flex flex-col">
               <span className="font-display font-black text-base sm:text-lg md:text-xl text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700 tracking-tight flex items-center gap-1">
-                信太山ガールズ
+                飛田ガールズ
               </span>
               <span className="text-[9px] sm:text-[10px] font-sans font-bold text-rose-700 tracking-wider -mt-0.5 block">
-                Shinodayama Girls・旅館直営求人
+                Tobita Girls・料亭直営求人
               </span>
             </div>
           </a>
 
-          {/* Desktop Navigation: 信太山ガールズ メニューバー */}
+          {/* Desktop Navigation: 飛田ガールズ メニューバー */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5" id="desktop-navigation">
             {/* 1. 求人トップ */}
             <a
@@ -303,42 +298,42 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
               </AnimatePresence>
             </div>
 
-            {/* 3. 選ばれる理由 */}
+            {/* 3. 選ばれる6つの理由 */}
             <a
-              href="#reasons"
+              href="#"
               onClick={(e) => handleLinkClick(e, { action: 'section', target: '#reasons' })}
               className="font-sans text-[13px] xl:text-[14px] px-2.5 xl:px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer text-zinc-800 hover:text-rose-600 hover:bg-rose-50/70 font-bold"
               id="nav-link-reasons"
             >
               <LucideIcon name="ShieldCheck" size={14} className="text-zinc-500" />
-              <span>選ばれる理由</span>
+              <span>選ばれる6つの理由</span>
             </a>
 
-            {/* 4. リアル体験談 */}
+            {/* 4. 女性のリアル体験談 */}
             <a
-              href="#voice"
+              href="#"
               onClick={(e) => handleLinkClick(e, { action: 'section', target: '#voice' })}
               className="font-sans text-[13px] xl:text-[14px] px-2.5 xl:px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer text-zinc-800 hover:text-rose-600 hover:bg-rose-50/70 font-bold"
               id="nav-link-voice"
             >
               <LucideIcon name="MessageSquareHeart" size={14} className="text-zinc-500" />
-              <span>リアル体験談</span>
+              <span>女性のリアル体験談</span>
             </a>
 
             {/* 5. 募集要項 */}
             <a
-              href="#jobs"
-              onClick={(e) => handleLinkClick(e, { action: 'section', target: '#jobs' })}
+              href="#"
+              onClick={(e) => handleLinkClick(e, { action: 'section', target: '#requirements' })}
               className="font-sans text-[13px] xl:text-[14px] px-2.5 xl:px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer text-zinc-800 hover:text-rose-600 hover:bg-rose-50/70 font-bold"
               id="nav-link-requirements"
             >
-              <LucideIcon name="ClipboardList" size={14} className="text-zinc-500" />
+              <LucideIcon name="FileText" size={14} className="text-zinc-500" />
               <span>募集要項</span>
             </a>
 
             {/* 6. お仕事までの流れ */}
             <a
-              href="#flow"
+              href="#"
               onClick={(e) => handleLinkClick(e, { action: 'section', target: '#flow' })}
               className="font-sans text-[13px] xl:text-[14px] px-2.5 xl:px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 cursor-pointer text-zinc-800 hover:text-rose-600 hover:bg-rose-50/70 font-bold"
               id="nav-link-flow"
@@ -389,7 +384,7 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
               <div className="flex items-center justify-between pb-2 border-b border-rose-100">
                 <div className="flex items-center gap-2">
                   <span className="font-display font-black text-rose-600 text-sm">
-                    信太山ガールズ メニュー
+                    飛田ガールズ メニュー
                   </span>
                 </div>
                 <span className="text-[10px] text-zinc-500 font-bold">項目をタップして移動</span>
@@ -481,7 +476,7 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
                 )}
               </div>
 
-              {/* ├─ 選ばれる理由 */}
+              {/* ├─ 選ばれる6つの理由 */}
               <button
                 type="button"
                 onClick={(e) => handleLinkClick(e, { action: 'section', target: '#reasons' })}
@@ -493,13 +488,13 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
                     <LucideIcon name="ShieldCheck" size={15} />
                   </div>
                   <span className="font-bold text-sm text-zinc-900 group-hover:text-rose-600">
-                    選ばれる理由
+                    選ばれる6つの理由
                   </span>
                 </div>
                 <LucideIcon name="ChevronRight" size={16} className="text-zinc-400 group-hover:text-rose-600" />
               </button>
 
-              {/* ├─ リアル体験談 */}
+              {/* ├─ 女性のリアル体験談 */}
               <button
                 type="button"
                 onClick={(e) => handleLinkClick(e, { action: 'section', target: '#voice' })}
@@ -511,7 +506,7 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
                     <LucideIcon name="MessageSquareHeart" size={15} />
                   </div>
                   <span className="font-bold text-sm text-zinc-900 group-hover:text-rose-600">
-                    リアル体験談
+                    女性のリアル体験談
                   </span>
                 </div>
                 <LucideIcon name="ChevronRight" size={16} className="text-zinc-400 group-hover:text-rose-600" />
@@ -520,13 +515,13 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
               {/* ├─ 募集要項 */}
               <button
                 type="button"
-                onClick={(e) => handleLinkClick(e, { action: 'section', target: '#jobs' })}
+                onClick={(e) => handleLinkClick(e, { action: 'section', target: '#requirements' })}
                 className="w-full text-left px-3 py-2.5 rounded-xl border border-gray-100 hover:border-rose-200 hover:bg-rose-50/60 transition-all flex items-center justify-between group cursor-pointer bg-white"
                 id="mobile-link-requirements"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <LucideIcon name="ClipboardList" size={15} />
+                    <LucideIcon name="FileText" size={15} />
                   </div>
                   <span className="font-bold text-sm text-zinc-900 group-hover:text-rose-600">
                     募集要項
@@ -562,7 +557,7 @@ export default function Header({ currentTab, onChangeTab, onCtaclick, onScrollTo
                   onClick={(e) => handleLinkClick(e, { action: 'compare' })}
                   className="py-2 px-1 rounded-lg bg-gray-50 hover:bg-rose-50 text-zinc-600 hover:text-rose-600 font-bold border border-gray-100 transition-colors"
                 >
-                  働き方ガイド
+                  サイト比較
                 </button>
                 <button
                   type="button"

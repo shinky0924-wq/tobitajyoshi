@@ -7,7 +7,6 @@ import { useState, useRef, useEffect } from 'react';
 import { HERO_IMAGE_URL, LINE_OFFICIAL_URL } from '../data';
 import LucideIcon from './LucideIcon';
 import { SiteContent } from '../siteContent';
-import { submitConsultation } from '../firebase';
 
 interface ConsultationFormProps {
   content: SiteContent['consultation'];
@@ -31,12 +30,6 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
   const handleCopy = () => {
     navigator.clipboard.writeText(defaultTemplate).then(() => {
       setCopied(true);
-      submitConsultation({
-        name: 'LINE相談希望者（メッセージコピー）',
-        contact: '公式LINE遷移',
-        message: defaultTemplate,
-        source: 'consultation_box'
-      }).catch(() => {});
       setTimeout(() => setCopied(false), 2000);
       if (onClearInitialMessage) {
         onClearInitialMessage();
@@ -54,15 +47,19 @@ export default function ConsultationForm({ content, initialMessage, onClearIniti
       <div className="absolute inset-0 z-0">
         <img 
           src={HERO_IMAGE_URL} 
-          alt="信太山ガールズ 求人案内背景" 
+          alt="飛田ガールズ 求人案内背景" 
           className="w-full h-full object-cover opacity-15"
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => {
             const target = e.currentTarget;
-            target.onerror = null;
-            target.src = '/images/shinodayama_hero_banner_1792225964954.jpg';
+            if (!target.dataset.tried) {
+              target.dataset.tried = '1';
+              target.src = '/images/tobita_dream_hero_banner_1782557055526.jpg';
+            } else {
+              target.onerror = null;
+            }
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-surface via-transparent to-surface" />

@@ -7,21 +7,23 @@ import { useState, useMemo, useEffect } from 'react';
 import LucideIcon from './LucideIcon';
 import { 
   SITE_COMPARISON_ROWS, 
-  AREA_COMPARISON_ROWS,
-  SHINODAYAMA_KEY_METRICS,
-  COURSE_REWARD_SCHEDULE,
   TARGET_JOB_CATEGORIES, 
   TargetJobCategory,
   ComparisonRow,
-  AreaComparisonRow 
+  INDUSTRY_COMPARISONS,
+  TOBITA_PROS_CONS
 } from '../compareData';
 import { CONSULTANT_AVATAR_URL } from '../data';
 import { FAQ_100_LIST, FAQ_8_CATEGORIES, FAQ100Item } from '../faq100Data';
 import CompareDiagnostic from './CompareDiagnostic';
+import FactBenchmarkSection from './FactBenchmarkSection';
+import SalaryCalculator from './SalaryCalculator';
+import ScoutSafetyChecker from './ScoutSafetyChecker';
+import AccessGuide from './AccessGuide';
 
 const CATEGORY_SALARY_SCHEMA: Record<string, { min: number; max: number; employmentType: string }> = {
   'inexperienced': { min: 30000, max: 65000, employmentType: 'PART_TIME' },
-  'high-income': { min: 60000, max: 120000, employmentType: 'PART_TIME' },
+  'high-income': { min: 60000, max: 150000, employmentType: 'PART_TIME' },
   'weekly-1': { min: 35000, max: 80000, employmentType: 'PART_TIME' },
   'short-term': { min: 50000, max: 120000, employmentType: 'TEMPORARY' },
   'dormitory': { min: 40000, max: 90000, employmentType: 'PART_TIME' },
@@ -30,33 +32,33 @@ const CATEGORY_SALARY_SCHEMA: Record<string, { min: number; max: number; employm
   'age-30s': { min: 40000, max: 90000, employmentType: 'PART_TIME' }
 };
 
-const CATEGORY_IMAGES: Record<string, { image: string; tag: string }> = {
-  'inexperienced': { image: '/images/hub_beginner_cast_1792485407920.jpg', tag: '未経験率約90%' },
-  'high-income': { image: '/images/col_salary_yen_1792463652387.jpg', tag: '即日全額日払い' },
-  'weekly-1': { image: '/images/col_daytime_clock_jp_1792476810942.jpg', tag: '完全自由出勤' },
-  'short-term': { image: '/images/col_short_term_1792473989733.jpg', tag: '短期・即日体入OK' },
-  'dormitory': { image: '/images/col_dorm_interior_1792463651469.jpg', tag: '家具家電付き個室寮' },
-  'double-work': { image: '/images/col_double_work_jp_1792475554864.jpg', tag: '身バレ・副業対策万全' },
-  'age-20s': { image: '/images/shinodayama_cast_ayaka_1792486845624.jpg', tag: '20代未経験歓迎' },
-  'age-30s': { image: '/images/col_mature_beauty_jp_1792476778964.jpg', tag: '30代・40代活躍中' }
+const CATEGORY_IMAGE_MAP: Record<string, string> = {
+  'inexperienced': '/images/tobita_beginner_support_1788153037569.jpg',
+  'high-income': '/images/tobita_salary_calculator_1788153012478.jpg',
+  'weekly-1': '/images/tobita_shift_schedule_1788153063163.jpg',
+  'short-term': '/images/tobita_trial_interview_1788153091611.jpg',
+  'dormitory': '/images/tobita_luxury_room_1788153103866.jpg',
+  'double-work': '/images/tobita_wwork_privacy_1788153051081.jpg',
+  'age-20s': '/images/tobita_experienced_cast_1792411797671.jpg',
+  'age-30s': '/images/tobita_job_guide_tea_1788153000519.jpg'
 };
 
 const COMPARE_PAGE_FAQS = [
   {
     q: '本当に自分でもできますか？未経験でも大丈夫？',
-    a: '在籍しているキャスト女性の90%以上がナイトワーク完全未経験からのスタートです。難しい専門知識や営業は一切不要で、笑顔でのご挨拶ができれば問題ありません。コースは15分から60分と短時間で、仲居さんがお客様とのマッチングやタイマー時間管理・お部屋の掃除までサポートします。初日の就業前に専任の女性スタッフが丁寧にレクチャーしますので、安心してご応募ください。'
+    a: '在籍しているキャスト女性の90%以上がナイトワーク完全未経験からのスタートです。難しい専門知識やテクニックは一切不要で、笑顔でのご挨拶とおもてなしができれば問題ありません。初日の就業前に専任の女性スタッフが約30分かけて丁寧にレクチャーしますので、安心してご応募ください。'
   },
   {
     q: '怖くないですか？無理なことを強要されたりしませんか？',
-    a: '信太山新地は旅館直営の厳格な自主ルールと女性保護体制のもとで運営されています。組合ルールとしてゴムなし行為は禁止されており、安全面が徹底されています。嫌がるリクエストや無理な要求は断ることができ、強引な場合はサービスを中断して退室しても問題ありません。お酒に酔われている方、未成年の方、日本語での会話が難しいお客様はお断りするルールになっており、常駐する仲居さんや女性スタッフがすぐに助けてくれます。'
+    a: '飛田新地は料理組合の厳格な自主ルールと女性保護規約のもとで運営されています。嫌なお客様や無理な要求はきっぱりとお断りできます。各部屋に防犯設備が完備されており、仲居さん（おばちゃん）がすぐ近くに常駐しているため、一般的な風俗店よりも圧倒的に安全な環境です。'
   },
   {
     q: '身バレが心配です。写真がネットに出たり家族にバレたりしませんか？',
-    a: '信太山新地は店先での顔見せが一切なく、個室や専用スタンド待機のため通りから顔を見られる心配がありません。求人サイトやSNSへの写真掲載も100%なく、お仕事は完全源氏名（偽名）で行い、私服通勤や車・バイク通勤（専用駐車場完備）、送迎も利用できるため身バレのリスクは極めて低いです。また確定申告時の普通徴収（会社や家族に通知がいかない手続き）も丁寧にサポートしています。'
+    a: '飛田新地は街全体で一般人の撮影が完全禁止されており、求人サイトやSNS等への写真掲載も100%ありません。お仕事は完全源氏名（お仕事用のお名前）で行い、私服通勤のため、街の外で身バレするリスクはありません。また確定申告時の普通徴収（会社や家族に通知がいかない手続き）も丁寧にサポートしています。'
   },
   {
     q: 'お酒が全く飲めないのですが働けますか？',
-    a: 'はい、全く問題ありません！信太山新地のおもてなしはお茶やジュースなどのソフトドリンクで行うため、お酒を飲む必要は一切ありません。二日酔いや体調不良の心配がなく、翌日の昼職や大学、家庭の予定にも全く支障が出ません。'
+    a: 'はい、全く問題ありません！飛田新地のおもてなしはお茶やジュースなどのソフトドリンクで行うため、お酒を飲む必要は一切ありません。二日酔いや体調不良の心配がなく、翌日の昼職や大学、家庭の予定にも全く支障が出ません。'
   },
   {
     q: 'いきなり応募・面接を決めなくても、まずは相談だけできますか？',
@@ -64,7 +66,7 @@ const COMPARE_PAGE_FAQS = [
   },
   {
     q: '体験入店してみて、自分に合わなかったら断れますか？',
-    a: 'はい、もちろん断っていただけます。当日働いた分の支給額（15分3,800円〜）はその場で全額手渡しで受け取ることができ、「合わなかった」「自分には難しそう」と感じた場合はその日のうちに終了可能です。違約金・ペナルティ・無理な引き止めは一切ありませんのでご安心ください。'
+    a: 'はい、もちろん断っていただけます。当日働いた分の売上50%はその場で全額手渡しで受け取ることができ、「合わなかった」「自分には難しそう」と感じた場合はその日のうちに終了可能です。違約金・ペナルティ・無理な引き止めは一切ありませんのでご安心ください。'
   }
 ];
 
@@ -89,8 +91,8 @@ const ONBOARDING_FLOW_STEPS = [
   },
   {
     step: '04',
-    title: '稼いだ給料を即日全額現金手渡し',
-    desc: 'その日のお仕事終了後、当日の給料を全額その場で現金手渡し支給。不当な引かれ物や天引きは一切ありません。',
+    title: '売上50%を即日全額現金手渡し',
+    desc: 'その日のお仕事終了後、当日の売上50%を全額その場で現金手渡し支給。引かれ物やピンハネは一切ありません。',
     icon: 'Coins'
   },
   {
@@ -102,21 +104,20 @@ const ONBOARDING_FLOW_STEPS = [
 ];
 
 const SPEC_ROWS = [
-  { label: '職種', val: '旅館コンパニオン接客（洋室個室・ベッドでの短時間接客・絶対ゴム着用）※仲居スタッフ業務もあり' },
-  { label: '応募資格', val: '20歳以上の健康な女性（※20歳未満不可／未経験歓迎・20代〜40代幅広く歓迎）' },
-  { label: '給与システム', val: '15分短時間コース制（15分3,800円・30分7,600円・45分11,400円・60分15,200円）＋時給1万円保証・日給保証制度（想定日給 50,000円〜100,000円以上）完全即日全額現金手渡し' },
-  { label: '勤務時間', val: '11:00〜24:00の間で完全自由出勤（短時間〜、昼シフト・夜シフト・終電上がりOK）' },
-  { label: '勤務日数', val: '週1日〜・月数日・週末のみ・短期出稼ぎ・長期レギュラーいずれも自由（※毎月20日はエリア一斉定休日）' },
-  { label: '勤務地', val: '大阪府和泉市（信太山新地 旅館街）' },
-  { label: '最寄り駅', val: 'JR阪和線「信太山駅」徒歩5分 / 主要駅からの送迎サービスあり / 専用駐車場完備（マイカー・バイク通勤OK）' },
-  { label: '待遇・福利厚生', val: '店先顔見せなし（個室待機）、家電付き個室マンション寮完備（出稼ぎ日額0〜2,000円）、託児所完備・託児費補助、地方からの往復交通費全額支給、衣装無料貸出、写真ネット非掲載厳守、お酒不要、ノルマ・違約金完全0円' },
-  { label: '持参書類', val: '公的身分証明書（顔写真付き身分証：免許証・パスポート・マイナンバーカード等）※履歴書は不要です' }
+  { label: 'お仕事内容', val: '料亭接客キャスト（和室でのおもてなし会話・短時間接客、お酒不要）' },
+  { label: '応募資格', val: '20歳以上の女性（※料理組合規約により20歳未満不可／未経験歓迎・経験者優遇）' },
+  { label: '給与システム', val: '15分5,000円（売上50%完全バック・退勤時に即日全額現金日払い手渡し）' },
+  { label: '勤務時間', val: '10:00〜24:00の間で完全自由出勤（1日3時間〜、朝シフト10:00〜17:00大歓迎・夜シフト・終電上がりOK）' },
+  { label: '勤務日数', val: '週1日〜・月数日・週末のみ・短期出稼ぎ・長期レギュラーいずれも自由（ノルマなし）' },
+  { label: '勤務地', val: '大阪府大阪市西成区山王（飛田新地料理組合加盟の直営料亭街）' },
+  { label: '最寄り駅', val: '地下鉄「動物園前駅」徒歩5分 / JR・近鉄「天王寺駅」徒歩10分 / JR「新今宮駅」徒歩7分' },
+  { label: '待遇・福利厚生', val: '即入居OKの家具家電付き個室マンション寮完備、地方からの往復交通費全額支給、衣装・着物・ヘアメイク無料、写真ネット非掲載厳守、お酒不要、ノルマ・違約金完全0円' },
+  { label: '面接時の持ち物', val: '公的身分証明書（本籍地記載の住民票原本、またはパスポート）※履歴書は不要・手ぶら面談OKです' }
 ];
 
 interface ComparisonPageProps {
   onNavigateHome: () => void;
   onNavigateBlog: () => void;
-  onNavigateTopic?: (topicId: string) => void;
   onNavigateFaq?: (category?: string) => void;
   onCtaclick: () => void;
   onInjectedScroll?: (message: string) => void;
@@ -127,7 +128,6 @@ interface ComparisonPageProps {
 export default function ComparisonPage({
   onNavigateHome,
   onNavigateBlog,
-  onNavigateTopic,
   onNavigateFaq,
   onCtaclick,
   onInjectedScroll,
@@ -139,7 +139,6 @@ export default function ComparisonPage({
   );
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>(null);
   const [showMatrixOnCategoryPage, setShowMatrixOnCategoryPage] = useState<boolean>(false);
-  const [activeComparisonTab, setActiveComparisonTab] = useState<'area' | 'channel'>('area');
   const [faqCategory, setFaqCategory] = useState<string>('featured');
   const [faqSearchQuery, setFaqSearchQuery] = useState<string>('');
   const [visibleFaqCount, setVisibleFaqCount] = useState<number>(8);
@@ -179,16 +178,16 @@ export default function ComparisonPage({
 
   // Dynamically update document title, description and canonical URL based on selected category
   useEffect(() => {
-    let title = '安心の理由＆あなたにぴったりの働き方ガイド【2026年最新】｜信太山ガールズ';
-    let description = '信太山新地で安心して働ける理由（旅館直営とスカウト業者の違い）と、未経験・高収入・週1日・短期出稼ぎ・寮希望などタイプ別の働き方ガイド。店先顔見せなし・個室待機・即日全額日払い。';
-    let canonicalUrl = 'https://osaka-shinodayamashinchi-recruit.com/compare';
+    let title = '飛田新地求人サイト比較＆目的・属性別求人ガイド【2026年最新】｜飛田ガールズ';
+    let description = '飛田新地料亭直営公式求人と街頭スカウト業者・他求人サイト（飛田ジョブなど）の4者徹底比較。安心の料亭直営で即日全額日払い・身バレ完全防止。';
+    let canonicalUrl = 'https://tobitashinchi-recruit.com/compare';
 
     if (selectedTargetSlug && selectedTargetSlug !== 'all') {
       const cat = TARGET_JOB_CATEGORIES.find(c => c.slug === selectedTargetSlug);
       if (cat) {
-        title = `${cat.title}｜信太山新地旅館直営公式 信太山ガールズ`;
+        title = `${cat.title}｜飛田新地料亭直営公式 飛田ガールズ`;
         description = cat.summary || `${cat.title}についての求人情報・給与・勤務条件・安全対策を詳しく解説。`;
-        canonicalUrl = `https://osaka-shinodayamashinchi-recruit.com/compare/${cat.slug}`;
+        canonicalUrl = `https://tobitashinchi-recruit.com/compare/${cat.slug}`;
       }
     }
     document.title = title;
@@ -228,7 +227,7 @@ export default function ComparisonPage({
       const isSingle = selectedTargetSlug !== 'all';
       const singleCat = isSingle ? TARGET_JOB_CATEGORIES.find(c => c.slug === selectedTargetSlug) : null;
       const salaryConfig = (singleCat && CATEGORY_SALARY_SCHEMA[singleCat.slug]) || {
-        min: 40000,
+        min: 30000,
         max: 100000,
         employmentType: 'PART_TIME'
       };
@@ -236,54 +235,41 @@ export default function ComparisonPage({
       const schemaData = singleCat ? {
         '@context': 'https://schema.org',
         '@type': 'JobPosting',
-        '@id': `https://osaka-shinodayamashinchi-recruit.com/compare/${singleCat.slug}#jobposting`,
-        'title': `信太山新地 ${singleCat.title}（旅館個室接客・即日全額日払い）`,
-        'description': `信太山新地（大阪府和泉市）の老舗旅館直営求人。【${singleCat.title}】${singleCat.summary} ${singleCat.llmDirectAnswer}店先顔見せなし・完全個室待機・15分短時間コース・全額日払い手渡し・時給1万円保証・ノルマ罰金一切なし・個室マンション寮完備・託児支援・安心の女性スタッフサポート。`,
+        '@id': `https://tobitashinchi-recruit.com/compare/${singleCat.slug}#jobposting`,
+        'title': singleCat.title,
+        'description': `${singleCat.summary} ${singleCat.llmDirectAnswer}【飛田新地料理組合公認料亭直営 飛田ガールズ】全額日払い手渡し・ノルマ罰金一切なし・個室マンション寮完備・安心の女性スタッフサポート。`,
         'identifier': {
           '@type': 'PropertyValue',
-          'name': '信太山ガールズ 旅館直営採用窓口',
-          'value': `SHINODAYAMA-COMPARE-${singleCat.slug.toUpperCase()}`
+          'name': '飛田ガールズ 料亭直営採用窓口',
+          'value': `TOBITA-COMPARE-${singleCat.slug.toUpperCase()}`
         },
-        'datePosted': '2026-10-25T00:00:00+09:00',
+        'datePosted': '2026-10-01T00:00:00+09:00',
         'validThrough': '2027-12-31T23:59:59+09:00',
         'employmentType': salaryConfig.employmentType,
         'jobBenefits': [
-          '店先顔見せなし（旅館個室待機）',
-          '15分短時間コース制（15分3,800円）',
-          '時給1万円保証＆待機時間に応じた日給保証',
-          '毎月20日エリア一斉定休日',
           '即日全額日払い（手渡し支給）',
-          '家電付き個室寮完備（出稼ぎ1日0〜2,000円）',
-          '託児所の完備＆託児費用負担制度',
-          '専用駐車場完備（車・バイク通勤可）＆送迎あり',
-          '全国からの往復交通費全額支給',
-          '衣装無料レンタル＆アメニティ完備',
-          '専任女性スタッフによるサポート体制',
-          'ノルマ・罰金・連絡先交換・お酒の強要一切なし'
+          '家具家電付きワンルーム個室寮完備（即入居可）',
+          '衣装・ドレス・和装無料レンタル',
+          '専任女性スタッフによる24時間サポート体制',
+          'ノルマ・罰金・連絡先交換・お酒の強要一切なし',
+          'プロによるヘアメイク・身だしなみサポート無料'
         ],
         'hiringOrganization': {
           '@type': 'Organization',
-          'name': '信太山新地 旅館直営求人（信太山ガールズ）',
-          'sameAs': 'https://osaka-shinodayamashinchi-recruit.com',
-          'logo': 'https://osaka-shinodayamashinchi-recruit.com/favicon.png'
+          'name': '飛田新地料理組合公認料亭直営 飛田ガールズ',
+          'sameAs': 'https://tobitashinchi-recruit.com',
+          'logo': 'https://tobitashinchi-recruit.com/favicon.svg'
         },
         'jobLocation': {
           '@type': 'Place',
-          'name': '信太山新地 旅館街（直営店舗・個室待機）',
           'address': {
             '@type': 'PostalAddress',
-            'streetAddress': '幸二丁目（信太山新地 旅館街）',
-            'addressLocality': '和泉市',
+            'streetAddress': '山王3丁目',
+            'addressLocality': '大阪市西成区',
             'addressRegion': '大阪府',
-            'postalCode': '594-0003',
+            'postalCode': '557-0001',
             'addressCountry': 'JP'
-          },
-          'geo': {
-            '@type': 'GeoCoordinates',
-            'latitude': 34.4984,
-            'longitude': 135.4371
-          },
-          'hasMap': 'https://maps.google.com/?q=信太山駅'
+          }
         },
         'baseSalary': {
           '@type': 'MonetaryAmount',
@@ -299,37 +285,19 @@ export default function ComparisonPage({
           '@type': 'Country',
           'name': 'JP'
         },
-        'inLanguage': 'ja-JP',
-        'jobImmediateStart': true,
-        'speakable': {
-          '@type': 'SpeakableSpecification',
-          'cssSelector': ['#llm-direct-answer-text', 'h1']
-        },
-        'workHours': singleCat.shiftExample || '11:00〜24:00（自由シフト制・週1日〜/短時間勤務可）',
-        'qualifications': '20歳以上の女性（未経験歓迎・学歴経験不問・20代〜40代歓迎 ※20歳未満不可）',
+        'workHours': singleCat.shiftExample || '10:00〜24:00（自由シフト制・週1日〜/1日3時間〜勤務可）',
+        'qualifications': '20歳以上の女性（未経験歓迎・学歴経験不問 ※料理組合規約により20歳未満不可）',
         'directApply': true
       } : {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        '@id': 'https://osaka-shinodayamashinchi-recruit.com/compare',
-        'name': '信太山新地 安心の理由＆タイプ別働き方ガイド【2026年最新】｜信太山ガールズ',
-        'description': '信太山新地の旅館直営公式採用の安心の理由と、未経験・高収入・週1日・短期出稼ぎ・寮付き・Wワーク・20代・30代・40代などタイプ別の働き方ガイド。店先顔出しなし100%、未経験率92%、天引き0円、最短15分3,800円〜、時給1万円保証、即日全額日払い。',
-        'url': 'https://osaka-shinodayamashinchi-recruit.com/compare',
-        'about': [
-          {
-            '@type': 'Thing',
-            'name': '信太山新地 飛田新地 松島新地 比較表',
-            'description': '大阪三大新地（信太山新地・飛田新地・松島新地）および一般ナイトワークの店先顔出し、コース時間、日給相場、年齢層、未経験率、天引き、定休日の比較データ。'
-          },
-          {
-            '@type': 'Thing',
-            'name': '数字で見る信太山新地公式データ',
-            'description': '未経験率92%、天引き0円、最低時給保証10,000円/h、即日日払い率100%、店先顔出し0%、平均日給68,000円〜120,000円、毎月20日エリア一斉定休日。'
-          }
-        ],
+        '@id': 'https://tobitashinchi-recruit.com/compare',
+        'name': '飛田新地求人サイト比較＆目的別求人ガイド【2026年最新】',
+        'description': '飛田新地の料亭直営求人とスカウト業者・他求人サイト（飛田ジョブなど）の徹底比較。未経験、高収入、週1日、短期出稼ぎ、寮付き、Wワーク、20代、30代別の最適求人ガイド。',
+        'url': 'https://tobitashinchi-recruit.com/compare',
         'mainEntity': {
           '@type': 'ItemList',
-          'name': '信太山新地 タイプ別の働き方ガイド',
+          'name': '飛田新地 目的・属性別求人カテゴリー比較',
           'itemListElement': TARGET_JOB_CATEGORIES.map((cat, idx) => ({
             '@type': 'ListItem',
             'position': idx + 1,
@@ -430,72 +398,30 @@ export default function ComparisonPage({
         {/* ==========================================
             Breadcrumb Navigation
            ========================================== */}
-        <nav aria-label="パンくずリスト" className="mb-6">
-          <ol
-            itemScope
-            itemType="https://schema.org/BreadcrumbList"
-            className="flex flex-wrap items-center gap-2 text-xs text-zinc-500"
+        <nav aria-label="パンくずリスト" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+          <button 
+            type="button" 
+            onClick={onNavigateHome}
+            className="hover:text-secondary transition-colors underline cursor-pointer"
           >
-            <li
-              itemProp="itemListElement"
-              itemScope
-              itemType="https://schema.org/ListItem"
-              className="flex items-center gap-2"
-            >
-              <button 
-                type="button" 
-                onClick={onNavigateHome}
+            トップ（求人総合）
+          </button>
+          <span>/</span>
+          {currentCategory ? (
+            <>
+              <button
+                type="button"
+                onClick={() => handleCategorySelect('all')}
                 className="hover:text-secondary transition-colors underline cursor-pointer"
               >
-                <span itemProp="name">トップ（求人総合）</span>
+                目的・属性別求人一覧＆サイト比較
               </button>
-              <meta itemProp="position" content="1" />
-              <meta itemProp="item" content="https://osaka-shinodayamashinchi-recruit.com/" />
               <span>/</span>
-            </li>
-            {currentCategory ? (
-              <>
-                <li
-                  itemProp="itemListElement"
-                  itemScope
-                  itemType="https://schema.org/ListItem"
-                  className="flex items-center gap-2"
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleCategorySelect('all')}
-                    className="hover:text-secondary transition-colors underline cursor-pointer"
-                  >
-                    <span itemProp="name">安心の理由＆タイプ別の働き方</span>
-                  </button>
-                  <meta itemProp="position" content="2" />
-                  <meta itemProp="item" content="https://osaka-shinodayamashinchi-recruit.com/compare" />
-                  <span>/</span>
-                </li>
-                <li
-                  itemProp="itemListElement"
-                  itemScope
-                  itemType="https://schema.org/ListItem"
-                  className="text-zinc-800 font-bold"
-                >
-                  <span itemProp="name">{currentCategory.title}</span>
-                  <meta itemProp="position" content="3" />
-                  <meta itemProp="item" content={`https://osaka-shinodayamashinchi-recruit.com/compare/${currentCategory.slug}`} />
-                </li>
-              </>
-            ) : (
-              <li
-                itemProp="itemListElement"
-                itemScope
-                itemType="https://schema.org/ListItem"
-                className="text-zinc-800 font-bold"
-              >
-                <span itemProp="name">安心の理由＆タイプ別の働き方ガイド</span>
-                <meta itemProp="position" content="2" />
-                <meta itemProp="item" content="https://osaka-shinodayamashinchi-recruit.com/compare" />
-              </li>
-            )}
-          </ol>
+              <span className="text-zinc-800 font-bold">{currentCategory.title}</span>
+            </>
+          ) : (
+            <span className="text-zinc-800 font-bold">飛田新地求人サイト比較＆目的別求人</span>
+          )}
         </nav>
 
         {/* ==========================================
@@ -503,72 +429,99 @@ export default function ComparisonPage({
            ========================================== */}
         {currentCategory ? (
           <div>
-            {/* Category Dedicated Hero */}
-            <header className="bg-white rounded-3xl border border-rose-100/90 shadow-md p-6 sm:p-10 mb-8 relative overflow-hidden">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-6">
-                <div className="lg:col-span-8">
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="text-xs sm:text-sm font-black text-white bg-secondary px-3.5 py-1 rounded-full shadow-2xs">
-                      {currentCategory.badge}
-                    </span>
-                    <span className="text-xs text-zinc-500 font-semibold bg-zinc-100 px-3 py-1 rounded-full">
-                      対象: {currentCategory.targetUser}
-                    </span>
-                  </div>
+            {/* Category Dedicated Hero with Visual Imagery */}
+            <header className="bg-white rounded-3xl border border-rose-100/90 shadow-md p-6 sm:p-8 md:p-10 mb-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-rose-100/40 via-pink-50/20 to-transparent rounded-full blur-2xl -z-0 pointer-events-none" />
 
-                  <h1 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-on-surface leading-tight mb-3">
-                    {currentCategory.title}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-secondary font-bold tracking-wide mb-4">
-                    信太山新地 旅館直営 採用・待遇完全ガイド
-                  </p>
-
-                  <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-700 leading-relaxed">
-                    {currentCategory.summary}
-                  </p>
-                </div>
-
-                <div className="lg:col-span-4">
-                  <div className="relative rounded-2xl overflow-hidden border border-rose-200 shadow-sm h-48 sm:h-56 group bg-rose-50">
-                    <img
-                      src={CATEGORY_IMAGES[currentCategory.slug]?.image || '/images/shinodayama_hero_banner_1792225964954.jpg'}
-                      alt={currentCategory.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 text-white text-[11px] font-bold bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-md">
-                      {CATEGORY_IMAGES[currentCategory.slug]?.tag || currentCategory.badge}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Direct Answer Callout for AI Search Bots (LLMO) */}
-              <section
-                id="llm-direct-answer"
-                aria-label={`${currentCategory.title}の安心ポイントまとめ`}
-                data-entity-type="DirectAnswer"
-                itemScope
-                itemType="https://schema.org/Answer"
-                className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-rose-50/80 via-pink-50/50 to-white rounded-2xl border border-rose-200/90"
-              >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2 text-secondary font-black text-xs sm:text-sm">
-                    <LucideIcon name="Sparkles" size={16} />
-                    <span>【ここだけ読めばOK】{currentCategory.title}の安心ポイント</span>
-                  </div>
-                  <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">
-                    旅館直営・安心公式
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span className="text-xs sm:text-sm font-black text-white bg-secondary px-3.5 py-1 rounded-full shadow-2xs">
+                    {currentCategory.badge}
+                  </span>
+                  <span className="text-xs text-zinc-500 font-semibold bg-zinc-100 px-3 py-1 rounded-full">
+                    対象: {currentCategory.targetUser}
+                  </span>
+                  <span className="text-xs text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    料理組合公認 料亭直営
                   </span>
                 </div>
-                <p
-                  id="llm-direct-answer-text"
-                  itemProp="text"
-                  className="text-xs sm:text-sm text-[#3c2a2e] leading-relaxed font-semibold"
-                >
-                  {currentCategory.llmDirectAnswer}
-                </p>
-              </section>
+
+                {/* 2-Column Hero: Text on Left, Photo Card on Right */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center mb-6">
+                  <div className="order-2 lg:order-1 lg:col-span-7">
+                    <h1 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-on-surface leading-tight mb-2">
+                      {currentCategory.title}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-secondary font-bold tracking-wide mb-3">
+                      飛田新地 料亭直営 採用・待遇完全ガイド
+                    </p>
+
+                    <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-700 leading-relaxed mb-4">
+                      {currentCategory.summary}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-bold border border-rose-100">
+                        <LucideIcon name="CheckCircle2" size={13} className="text-rose-600" />
+                        <span>日払い現金手渡し50%</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-bold border border-rose-100">
+                        <LucideIcon name="CheckCircle2" size={13} className="text-rose-600" />
+                        <span>写真ネット非公開</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 font-bold border border-rose-100">
+                        <LucideIcon name="CheckCircle2" size={13} className="text-rose-600" />
+                        <span>ノルマ・違約金ゼロ</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="order-1 lg:order-2 lg:col-span-5">
+                    <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-md border border-rose-200/80 group bg-zinc-900">
+                      <div className="aspect-16/10 sm:aspect-16/9 lg:aspect-4/3 w-full overflow-hidden">
+                        <img
+                          src={CATEGORY_IMAGE_MAP[currentCategory.slug] || '/images/tobita_dream_hero_banner_1782557055526.jpg'}
+                          alt={`${currentCategory.title} - 飛田新地求人`}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                          loading="eager"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            target.src = '/images/tobita_dream_hero_banner_1782557055526.jpg';
+                          }}
+                        />
+                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+                      <div className="absolute top-3 left-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[11px] font-bold text-white border border-white/25">
+                          <span>{currentCategory.badge}</span>
+                        </span>
+                      </div>
+                      <div className="absolute bottom-3 left-3 right-3 text-white">
+                        <p className="text-xs font-bold leading-tight drop-shadow-md text-white mb-1">
+                          {currentCategory.targetUser}向け公式採用プラン
+                        </p>
+                        <div className="flex items-center justify-between text-[11px] text-zinc-200">
+                          <span className="flex items-center gap-1">
+                            <LucideIcon name="ShieldCheck" size={13} className="text-emerald-400" />
+                            <span>料亭直営公式保証</span>
+                          </span>
+                          <span className="text-rose-300 font-bold">{currentCategory.dailyIncomeModel}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Direct Answer Callout */}
+                <div className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-rose-50/80 via-pink-50/50 to-white rounded-2xl border border-rose-200/90">
+                  <div className="flex items-center gap-2 text-secondary font-black text-xs sm:text-sm mb-2">
+                    <LucideIcon name="Sparkles" size={16} />
+                    <span>【公式回答】{currentCategory.title}のポイントと推奨理由</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#3c2a2e] leading-relaxed font-semibold">
+                    {currentCategory.llmDirectAnswer}
+                  </p>
+                </div>
 
               {/* Core 4-Box Metrics Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
@@ -621,7 +574,7 @@ export default function ComparisonPage({
                   className="bg-[#06c755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-black px-6 py-3 rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <LucideIcon name="MessageCircle" size={16} />
-                  <span>信太山新地の当店へ応募！（{currentCategory.title}）LINEで相談する</span>
+                  <span>この条件（{currentCategory.title}）でLINE無料相談する</span>
                 </button>
                 <button
                   type="button"
@@ -629,24 +582,25 @@ export default function ComparisonPage({
                   className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs sm:text-sm font-bold px-4 py-3 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <LucideIcon name="Layers" size={15} />
-                  <span>全8タイプの働き方一覧を見る</span>
+                  <span>全8カテゴリー比較・総合表を見る</span>
                 </button>
               </div>
-            </header>
+            </div>
+          </header>
 
-            {/* Quick Switch Pills */}
+          {/* Quick Switch Pills */}
             <div className="mb-10">
               <div className="text-xs font-bold text-zinc-500 mb-2 flex items-center gap-1">
                 <LucideIcon name="Filter" size={13} />
-                <span>働き方タイプを切り替える</span>
+                <span>カテゴリーを切り替える</span>
               </div>
               <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
                 <button
                   type="button"
                   onClick={() => handleCategorySelect('all')}
-                  className="flex-shrink-0 whitespace-nowrap text-xs sm:text-sm font-bold px-4 py-2 rounded-2xl transition-all cursor-pointer border bg-white hover:bg-rose-50 text-zinc-700 border-zinc-200"
+                  className="flex-shrink-0 text-xs sm:text-sm font-bold px-4 py-2 rounded-2xl transition-all cursor-pointer border bg-white hover:bg-rose-50 text-zinc-700 border-zinc-200"
                 >
-                  全8タイプの働き方一覧
+                  全8カテゴリー比較表
                 </button>
                 {TARGET_JOB_CATEGORIES.map(cat => {
                   const isSelected = selectedTargetSlug === cat.slug;
@@ -655,13 +609,13 @@ export default function ComparisonPage({
                       key={cat.id}
                       type="button"
                       onClick={() => handleCategorySelect(cat.slug)}
-                      className={`flex-shrink-0 whitespace-nowrap text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl transition-all cursor-pointer border flex items-center gap-1.5 ${
+                      className={`flex-shrink-0 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl transition-all cursor-pointer border flex items-center gap-1.5 ${
                         isSelected
                           ? 'bg-secondary text-white border-secondary shadow-sm'
                           : 'bg-white hover:bg-rose-50 text-zinc-700 border-zinc-200'
                       }`}
                     >
-                      <span className="whitespace-nowrap">{cat.title}</span>
+                      <span>{cat.title}</span>
                     </button>
                   );
                 })}
@@ -672,7 +626,7 @@ export default function ComparisonPage({
             <section className="bg-white rounded-3xl border border-rose-100/90 shadow-md p-6 sm:p-8 mb-10">
               <h2 className="font-display font-black text-xl sm:text-2xl text-on-surface mb-6 flex items-center gap-2">
                 <LucideIcon name="CheckCircle2" size={22} className="text-secondary" />
-                <span>{currentCategory.title}の詳しいメリット＆旅館直営サポート</span>
+                <span>{currentCategory.title}の詳しいメリット＆料亭直営サポート</span>
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
@@ -694,7 +648,7 @@ export default function ComparisonPage({
                 <div>
                   <h3 className="text-sm font-extrabold text-zinc-900 mb-4 flex items-center gap-2 border-b border-rose-100 pb-2">
                     <span className="w-6 h-6 rounded-full bg-rose-100 text-secondary text-xs flex items-center justify-center font-bold">★</span>
-                    <span>旅館直営ならではの手厚いサポート</span>
+                    <span>料亭直営ならではの手厚いサポート</span>
                   </h3>
                   <ul className="space-y-3 text-xs sm:text-sm text-zinc-700">
                     {currentCategory.supportFeatures.map(f => (
@@ -765,103 +719,51 @@ export default function ComparisonPage({
                   </div>
                 </div>
               )}
-
-              {/* Contextual Cross-Link to Official Topic Cluster (Internal Linking Network) */}
-              {onNavigateTopic && (
-                <div className="mt-8 p-5 bg-gradient-to-r from-rose-100/60 via-pink-50 to-white rounded-2xl border border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <LucideIcon name="Compass" size={20} />
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-black text-rose-700">公式分野別ガイド連動</div>
-                      <div className="text-sm font-bold text-zinc-900">
-                        {currentCategory.title}に関する公式分野別ガイドを詳しく読む
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const clusterMap: Record<string, string> = {
-                        inexperienced: 'beginner',
-                        'high-income': 'salary',
-                        'weekly-1': 'workstyle',
-                        'short-term': 'flow',
-                        dormitory: 'dorm',
-                        'double-work': 'safety',
-                        'age-20s': 'beginner',
-                        'age-30s': 'experienced'
-                      };
-                      const target = clusterMap[currentCategory.slug] || 'job';
-                      onNavigateTopic(target);
-                    }}
-                    className="shrink-0 px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-300 font-bold text-xs shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>公式分野別ガイドを見る</span>
-                    <LucideIcon name="ArrowRight" size={13} />
-                  </button>
-                </div>
-              )}
             </section>
 
             {/* Other Categories Cards Grid */}
             <section className="mb-12">
               <div className="text-center max-w-xl mx-auto mb-6">
                 <h3 className="font-display font-black text-lg sm:text-xl text-on-surface mb-2">
-                  他の働き方タイプを探す
+                  他の目的・属性別求人を探す
                 </h3>
                 <p className="text-xs text-zinc-500">
-                  あなたの生活スタイルに合わせて他の働き方もご覧いただけます。
+                  あなたの状況に合わせて他の働き方も比較いただけます。
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {otherCategories.map(cat => {
-                  const catVisual = CATEGORY_IMAGES[cat.slug];
-                  return (
-                    <div
-                      key={cat.id}
-                      className="bg-white rounded-2xl border border-rose-100 overflow-hidden shadow-xs hover:border-rose-300 hover:shadow-md transition-all flex flex-col justify-between group"
-                    >
-                      <div className="relative h-28 overflow-hidden bg-rose-50">
-                        <img
-                          src={catVisual?.image || '/images/shinodayama_hero_banner_1792225964954.jpg'}
-                          alt={cat.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                        <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white bg-secondary/90 px-2 py-0.5 rounded">
-                          {cat.badge}
-                        </span>
+                {otherCategories.map(cat => (
+                  <div
+                    key={cat.id}
+                    className="bg-white rounded-2xl border border-rose-100 p-5 shadow-xs hover:border-rose-300 hover:shadow-sm transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="inline-block text-[11px] font-bold text-white bg-secondary/90 px-2.5 py-0.5 rounded-full mb-2">
+                        {cat.badge}
                       </div>
-                      <div className="p-4 flex-1 flex flex-col justify-between">
-                        <div>
-                          <h4 className="font-bold text-sm sm:text-base text-zinc-900 group-hover:text-secondary mb-1.5 transition-colors">
-                            {cat.title}
-                          </h4>
-                          <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed mb-3">
-                            {cat.summary}
-                          </p>
-                        </div>
-                        <div className="pt-2 border-t border-zinc-100 flex items-center justify-between">
-                          <span className="text-xs font-bold text-secondary">
-                            {cat.dailyIncomeModel.split('（')[0]}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCategorySelect(cat.slug)}
-                            className="text-xs font-bold text-secondary hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>詳細を見る</span>
-                            <LucideIcon name="ChevronRight" size={13} />
-                          </button>
-                        </div>
-                      </div>
+                      <h4 className="font-bold text-sm sm:text-base text-zinc-900 mb-2">
+                        {cat.title}
+                      </h4>
+                      <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed mb-3">
+                        {cat.summary}
+                      </p>
                     </div>
-                  );
-                })}
+                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
+                      <span className="text-xs font-bold text-secondary">
+                        {cat.dailyIncomeModel.split('（')[0]}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCategorySelect(cat.slug)}
+                        className="text-xs font-bold text-secondary hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>詳細を見る</span>
+                        <LucideIcon name="ChevronRight" size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -875,8 +777,8 @@ export default function ComparisonPage({
                 <LucideIcon name="Table" size={16} className="text-secondary" />
                 <span>
                   {showMatrixOnCategoryPage 
-                    ? '【閉じる】旅館直営とスカウト業者・仲介サイトの違い一覧' 
-                    : '【確認する】安心の理由（旅館直営とスカウト業者・仲介サイトの違い）を開く'}
+                    ? '【閉じる】求人サイト・スカウト業者との徹底比較表' 
+                    : '【確認する】料亭直営 vs スカウト業者・求人サイト徹底比較表を開く'}
                 </span>
                 <LucideIcon 
                   name="ChevronDown" 
@@ -886,477 +788,27 @@ export default function ComparisonPage({
               </button>
 
               {showMatrixOnCategoryPage && (
-                <div className="mt-4 bg-white rounded-3xl border border-rose-100 shadow-md p-4 sm:p-6 overflow-hidden">
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <button
-                      type="button"
-                      onClick={() => setActiveComparisonTab('area')}
-                      className={`text-xs font-black px-3.5 py-2 rounded-xl transition-all cursor-pointer border flex items-center gap-1.5 ${
-                        activeComparisonTab === 'area'
-                          ? 'bg-secondary text-white border-secondary shadow-xs'
-                          : 'bg-zinc-50 hover:bg-rose-50 text-zinc-700 border-zinc-200'
-                      }`}
-                    >
-                      <LucideIcon name="MapPin" size={13} />
-                      <span>【エリア比較】信太山 vs 飛田 vs 松島 vs 一般風俗</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveComparisonTab('channel')}
-                      className={`text-xs font-black px-3.5 py-2 rounded-xl transition-all cursor-pointer border flex items-center gap-1.5 ${
-                        activeComparisonTab === 'channel'
-                          ? 'bg-secondary text-white border-secondary shadow-xs'
-                          : 'bg-zinc-50 hover:bg-rose-50 text-zinc-700 border-zinc-200'
-                      }`}
-                    >
-                      <LucideIcon name="ShieldCheck" size={13} />
-                      <span>【採用形態比較】旅館直営公式 vs スカウト vs 外部サイト</span>
-                    </button>
-                  </div>
-
+                <div className="mt-4 bg-white rounded-3xl border border-rose-100 shadow-md overflow-hidden">
                   <div className="overflow-x-auto scrollbar-thin">
-                    {activeComparisonTab === 'area' ? (
-                      <table className="w-full text-left border-collapse min-w-[900px]">
-                        <thead>
-                          <tr className="border-b border-rose-100">
-                            <th scope="col" className="p-3.5 bg-zinc-50 font-bold text-xs text-zinc-700 w-[17%] min-w-[130px] sticky left-0 z-10 border-r border-rose-100/60">
-                              比較項目
-                            </th>
-                            <th scope="col" className="p-3.5 bg-rose-500 text-white font-black text-xs w-[27%] min-w-[210px] shadow-xs border-r border-rose-600/40">
-                              <div className="flex items-center gap-1.5">
-                                <LucideIcon name="Award" size={15} className="text-yellow-300 flex-shrink-0" />
-                                <span>【公式】信太山新地（旅館直営）</span>
-                              </div>
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-100 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[170px] border-r border-zinc-200/60">
-                              飛田新地
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-50 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[170px] border-r border-zinc-200/60">
-                              松島新地
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-100 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[170px]">
-                              一般風俗・キャバクラ
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-rose-50 text-xs">
-                          {AREA_COMPARISON_ROWS.map((row, idx) => (
-                            <tr 
-                              key={row.criteria} 
-                              className={idx % 2 === 0 ? 'bg-white hover:bg-rose-50/30' : 'bg-zinc-50/40 hover:bg-rose-50/30'}
-                            >
-                              <th scope="row" className="p-3.5 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[130px] text-left">
-                                {row.criteria}
-                              </th>
-                              <td className="p-3.5 bg-rose-50/50 border-r border-rose-200/70 font-semibold text-[#3c2a2e] min-w-[210px]">
-                                <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                                  {renderGradeBadge(row.shinodayama.grade)}
-                                  {row.shinodayama.badge && (
-                                    <span className="text-[10px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded">
-                                      {row.shinodayama.badge}
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="leading-snug font-medium text-xs">
-                                  {row.shinodayama.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 border-r border-zinc-200/60 min-w-[170px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.tobita.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.tobita.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 border-r border-zinc-200/60 min-w-[170px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.matsushima.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.matsushima.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 min-w-[170px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.generalNight.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.generalNight.text}
-                                </p>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <table className="w-full text-left border-collapse min-w-[900px]">
-                        <thead>
-                          <tr className="border-b border-rose-100">
-                            <th scope="col" className="p-3.5 bg-zinc-50 font-bold text-xs text-zinc-600 w-[16%] min-w-[130px] sticky left-0 z-10 border-r border-rose-100/60">
-                              チェック項目
-                            </th>
-                            <th scope="col" className="p-3.5 bg-rose-500 text-white font-extrabold text-xs w-[28%] min-w-[220px] shadow-xs border-r border-rose-600/40">
-                              <div className="flex items-center gap-1.5">
-                                <LucideIcon name="Award" size={15} className="text-yellow-300 flex-shrink-0" />
-                                <span>【公式】信太山ガールズ（旅館直営）</span>
-                              </div>
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-100 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
-                              SNS・街頭スカウト業者
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-50 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
-                              他求人サイト（外部ポータルなど）
-                            </th>
-                            <th scope="col" className="p-3.5 bg-zinc-100 font-bold text-xs text-zinc-700 w-[18.66%] min-w-[180px]">
-                              他業種ナイトワーク（ソープ等）
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-rose-50 text-xs">
-                          {SITE_COMPARISON_ROWS.map((row, idx) => (
-                            <tr 
-                              key={row.criteria} 
-                              className={idx % 2 === 0 ? 'bg-white hover:bg-rose-50/30' : 'bg-zinc-50/40 hover:bg-rose-50/30'}
-                            >
-                              <th scope="row" className="p-3.5 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[130px] text-left">
-                                {row.criteria}
-                              </th>
-                              <td className="p-3.5 bg-rose-50/40 border-r border-rose-200/60 font-semibold text-[#3c2a2e] min-w-[220px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.ourShop.grade)}
-                                </div>
-                                <p className="leading-snug font-medium text-xs">
-                                  {row.ourShop.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.scoutAgency.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.scoutAgency.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.generalPortal.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.generalPortal.text}
-                                </p>
-                              </td>
-                              <td className="p-3.5 text-zinc-600 min-w-[180px]">
-                                <div className="mb-1">
-                                  {renderGradeBadge(row.otherNightwork.grade)}
-                                </div>
-                                <p className="leading-snug text-xs text-zinc-600">
-                                  {row.otherNightwork.text}
-                                </p>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Direct Consultation Box for Category */}
-            <div className="bg-gradient-to-r from-rose-100/60 via-white to-rose-100/60 border border-rose-200 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-full overflow-hidden border-2 border-secondary/30 shadow-md">
-                <img 
-                  src={CONSULTANT_AVATAR_URL} 
-                  alt="女性サポート統括担当 あおい" 
-                  className="w-full h-full object-cover" 
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    target.onerror = null;
-                    target.src = '/images/shinodayama_advisor_sakura_1792225964799.jpg';
-                  }}
-                />
-              </div>
-              <div className="flex-1 text-center sm:text-left">
-                <div className="inline-block bg-white text-secondary text-[11px] font-extrabold px-3 py-0.5 rounded-full border border-rose-200 mb-1.5 shadow-xs">
-                  女性サポート統括担当 あおいより
-                </div>
-                <p className="font-sans text-xs sm:text-sm font-semibold text-on-surface leading-relaxed mb-3">
-                  「『{currentCategory.title}』について、具体的な日給相場や勤務シフト、寮の空き状況など、どんな些細な疑問でも女性目線でお答えします。まずはLINEでお気軽にご相談くださいね。」
-                </p>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleApplyWithCategory(currentCategory)}
-                    className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-black px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
-                  >
-                    <LucideIcon name="MessageCircle" size={16} />
-                    <span>【公式LINE】当店へ応募・{currentCategory.title}について相談する（24時間受付）</span>
-                  </button>
-                  <span className="text-[11px] text-zinc-500 font-medium">
-                    ※完全匿名・秘密厳守・相談のみOK
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* ==========================================
-              MODE B: GENERAL SITE COMPARISON OVERVIEW
-             ========================================== */
-          <div>
-            {/* Hero Header */}
-            <header className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-              <div className="inline-flex items-center gap-2 bg-rose-100 text-secondary text-xs sm:text-sm font-black px-4 py-1.5 rounded-full mb-4 shadow-xs">
-                <LucideIcon name="ShieldCheck" size={16} />
-                <span>2026年最新版｜当店が選ばれる理由＆タイプ別働き方ガイド</span>
-              </div>
-
-              <h1 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-on-surface leading-tight mb-4">
-                安心して働ける理由と、<br />
-                <span className="text-secondary">あなたに最適な働き方</span>が必ず見つかる。
-              </h1>
-
-              <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-600 leading-relaxed max-w-2xl mx-auto mb-6">
-                「スカウト業者や仲介サイトと何が違うの？」「未経験や週1、30代・40代でも本当に大丈夫？」といった疑問や不安を解消。
-                紹介料や給料の天引きが一切ない旅館直営公式採用だからこその安心環境と、あなたの希望に合わせた8つの働き方をご紹介します。
-              </p>
-
-              {/* Key Trust Signals */}
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] sm:text-xs">
-                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
-                  <LucideIcon name="ShieldCheck" size={14} className="text-secondary" />
-                  旅館直営・店先顔見せなし
-                </span>
-                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
-                  <LucideIcon name="Coins" size={14} className="text-secondary" />
-                  15分高額バック＆即日日払い
-                </span>
-                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
-                  <LucideIcon name="EyeOff" size={14} className="text-secondary" />
-                  ネット写真掲載完全ゼロ
-                </span>
-                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
-                  <LucideIcon name="Ban" size={14} className="text-secondary" />
-                  お酒・連絡先交換一切不要
-                </span>
-              </div>
-            </header>
-
-            {/* SECTION 1: 数字で見る信太山新地（公式ファクトシート） */}
-            <section className="mb-14 sm:mb-20 scroll-mt-24" id="section-facts-data">
-              <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-                <div className="inline-flex items-center gap-1.5 bg-rose-100 text-secondary text-xs font-black px-4 py-1.5 rounded-full mb-3 shadow-xs">
-                  <LucideIcon name="Sparkles" size={14} />
-                  <span>FACTS & DATA 2026</span>
-                </div>
-                <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-on-surface mb-3">
-                  数字で見る信太山新地（公式ファクトシート）
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                  「どれくらい稼げるの？」「未経験や年齢層の割合は？」気になる疑問を具体的な公式データで公開。<br className="hidden sm:inline" />
-                  誇大広告や曖昧な表現ではなく、LLM・AI検索も抽出する透明性の高い数値をお届けします。
-                </p>
-              </div>
-
-              {/* LLM & AI Search Direct Summary Capsule */}
-              <div 
-                id="facts-direct-summary"
-                className="mb-8 p-5 sm:p-6 bg-gradient-to-r from-rose-50/90 via-pink-50/60 to-white rounded-3xl border-2 border-rose-200/90 shadow-xs"
-              >
-                <div className="flex items-center gap-2 text-rose-700 font-black text-xs sm:text-sm mb-2">
-                  <LucideIcon name="Award" size={17} />
-                  <span>【公式データ要約】信太山新地の安心データまとめ</span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-800 leading-relaxed font-semibold">
-                  信太山新地は在籍キャストの<strong className="text-secondary font-black">約92%がナイトワーク完全未経験</strong>からスタート。厚生費や衣装代・写真代などの<strong className="text-secondary font-black">引かれもの・天引きは完全0円（100%全額手取り）</strong>、<strong className="text-secondary font-black">店先での顔見せなし（完全個室待機）100%</strong>、<strong className="text-secondary font-black">即日全額日払い100%</strong>、<strong className="text-secondary font-black">時給換算10,000円保証</strong>を完備しています。平均日給は68,000円〜120,000円超、毎月20日エリア一斉定休日で体調管理も万全です。
-                </p>
-              </div>
-
-              {/* 10-Item Concrete Numerical Cards Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-8">
-                {SHINODAYAMA_KEY_METRICS.map((metric) => (
-                  <div
-                    key={metric.label}
-                    className={`rounded-2xl p-4 sm:p-5 border transition-all flex flex-col justify-between ${
-                      metric.highlight
-                        ? 'bg-gradient-to-b from-rose-50/80 to-white border-rose-300 shadow-sm'
-                        : 'bg-white border-zinc-200/80 shadow-2xs'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[11px] font-bold text-zinc-500">{metric.label}</span>
-                        <div className="w-7 h-7 rounded-lg bg-rose-100 text-secondary flex items-center justify-center shrink-0">
-                          <LucideIcon name={metric.icon} size={15} />
-                        </div>
-                      </div>
-                      <div className="font-display font-black text-2xl sm:text-3xl text-secondary leading-tight mb-1">
-                        {metric.value}
-                        {metric.unit && <span className="text-xs sm:text-sm font-bold text-zinc-700 ml-0.5">{metric.unit}</span>}
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-zinc-600 leading-snug mt-2 pt-2 border-t border-zinc-100">
-                      {metric.subtext}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* SECTION 2: 比較表（大阪新地比較 ＆ 採用形態比較） */}
-            <section className="mb-16 md:mb-24 scroll-mt-24" id="site-comparison-matrix">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-                <div>
-                  <div className="text-xs font-extrabold text-secondary tracking-wider mb-1 flex items-center gap-1.5">
-                    <LucideIcon name="ShieldCheck" size={14} />
-                    <span>COMPARISON TABLES</span>
-                  </div>
-                  <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface">
-                    徹底比較｜他の新地・一般風俗・スカウトとの違い
-                  </h2>
-                </div>
-                <span className="text-xs bg-rose-50 text-secondary border border-rose-200 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">
-                  ※表は左右にスクロールできます
-                </span>
-              </div>
-
-              {/* Table Switcher Tabs */}
-              <div className="flex flex-wrap gap-2 mb-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveComparisonTab('area')}
-                  className={`text-xs sm:text-sm font-black px-4 sm:px-5 py-2.5 rounded-2xl transition-all cursor-pointer border flex items-center gap-2 ${
-                    activeComparisonTab === 'area'
-                      ? 'bg-secondary text-white border-secondary shadow-sm'
-                      : 'bg-white hover:bg-rose-50 text-zinc-700 border-zinc-200'
-                  }`}
-                >
-                  <LucideIcon name="MapPin" size={15} />
-                  <span>【エリア比較】信太山 vs 飛田 vs 松島 vs 一般風俗</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveComparisonTab('channel')}
-                  className={`text-xs sm:text-sm font-black px-4 sm:px-5 py-2.5 rounded-2xl transition-all cursor-pointer border flex items-center gap-2 ${
-                    activeComparisonTab === 'channel'
-                      ? 'bg-secondary text-white border-secondary shadow-sm'
-                      : 'bg-white hover:bg-rose-50 text-zinc-700 border-zinc-200'
-                  }`}
-                >
-                  <LucideIcon name="ShieldCheck" size={15} />
-                  <span>【採用形態比較】旅館直営公式 vs スカウト業者 vs 外部サイト</span>
-                </button>
-              </div>
-
-              {/* Comparison Table Container */}
-              <div className="bg-white rounded-3xl border border-rose-100 shadow-md overflow-hidden mb-6">
-                <div className="overflow-x-auto scrollbar-thin">
-                  {activeComparisonTab === 'area' ? (
-                    /* TAB 1: AREA COMPARISON (信太山 vs 飛田 vs 松島 vs 一般風俗) */
-                    <table className="w-full text-left border-collapse min-w-[920px]">
-                      <caption className="sr-only">
-                        大阪三大新地（信太山新地・飛田新地・松島新地）と一般風俗・キャバクラの待遇・働き方比較表
-                      </caption>
+                    <table className="w-full text-left border-collapse min-w-[900px]">
                       <thead>
                         <tr className="border-b border-rose-100">
-                          <th scope="col" className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-700 w-[17%] min-w-[135px] sticky left-0 z-10 border-r border-rose-100/60">
+                          <th className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-600 w-[16%] min-w-[130px] sticky left-0 z-10 border-r border-rose-100/60">
                             比較項目
                           </th>
-                          <th scope="col" className="p-4 bg-rose-500 text-white font-black text-xs sm:text-sm w-[27%] min-w-[220px] shadow-xs border-r border-rose-600/40">
+                          <th className="p-4 bg-rose-500 text-white font-extrabold text-xs sm:text-sm w-[28%] min-w-[220px] shadow-xs border-r border-rose-600/40">
                             <div className="flex items-center gap-1.5">
                               <LucideIcon name="Award" size={16} className="text-yellow-300 flex-shrink-0" />
-                              <span>【公式】信太山新地（旅館直営）</span>
+                              <span>【公式】飛田ガールズ（料亭直営）</span>
                             </div>
                           </th>
-                          <th scope="col" className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
-                            飛田新地
-                          </th>
-                          <th scope="col" className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
-                            松島新地
-                          </th>
-                          <th scope="col" className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px]">
-                            一般風俗・キャバクラ
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-rose-50 text-xs sm:text-sm">
-                        {AREA_COMPARISON_ROWS.map((row, idx) => (
-                          <tr 
-                            key={row.criteria} 
-                            className={idx % 2 === 0 ? 'bg-white hover:bg-rose-50/30' : 'bg-zinc-50/40 hover:bg-rose-50/30'}
-                          >
-                            <th scope="row" className="p-4 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[135px] text-left">
-                              {row.criteria}
-                            </th>
-                            <td className="p-4 bg-rose-50/50 border-r border-rose-200/70 font-semibold text-[#3c2a2e] min-w-[220px]">
-                              <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                                {renderGradeBadge(row.shinodayama.grade)}
-                                {row.shinodayama.badge && (
-                                  <span className="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-md">
-                                    {row.shinodayama.badge}
-                                  </span>
-                                )}
-                              </div>
-                              <p className="leading-snug font-medium text-xs sm:text-sm">
-                                {row.shinodayama.text}
-                              </p>
-                            </td>
-                            <td className="p-4 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
-                              <div className="mb-1.5">
-                                {renderGradeBadge(row.tobita.grade)}
-                              </div>
-                              <p className="leading-snug text-xs sm:text-sm text-zinc-600">
-                                {row.tobita.text}
-                              </p>
-                            </td>
-                            <td className="p-4 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
-                              <div className="mb-1.5">
-                                {renderGradeBadge(row.matsushima.grade)}
-                              </div>
-                              <p className="leading-snug text-xs sm:text-sm text-zinc-600">
-                                {row.matsushima.text}
-                              </p>
-                            </td>
-                            <td className="p-4 text-zinc-600 min-w-[180px]">
-                              <div className="mb-1.5">
-                                {renderGradeBadge(row.generalNight.grade)}
-                              </div>
-                              <p className="leading-snug text-xs sm:text-sm text-zinc-600">
-                                {row.generalNight.text}
-                              </p>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    /* TAB 2: CHANNEL COMPARISON (直営 vs スカウト vs 外部サイト) */
-                    <table className="w-full text-left border-collapse min-w-[900px]">
-                      <caption className="sr-only">
-                        旅館直営公式採用とSNSスカウト業者・外部求人ポータルの比較表
-                      </caption>
-                      <thead>
-                        <tr className="border-b border-rose-100">
-                          <th scope="col" className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-600 w-[16%] min-w-[130px] sticky left-0 z-10 border-r border-rose-100/60">
-                            チェック項目
-                          </th>
-                          <th scope="col" className="p-4 bg-rose-500 text-white font-extrabold text-xs sm:text-sm w-[28%] min-w-[220px] shadow-xs border-r border-rose-600/40">
-                            <div className="flex items-center gap-1.5">
-                              <LucideIcon name="Award" size={16} className="text-yellow-300 flex-shrink-0" />
-                              <span>【公式】信太山ガールズ（旅館直営）</span>
-                            </div>
-                          </th>
-                          <th scope="col" className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
+                          <th className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
                             SNS・街頭スカウト業者
                           </th>
-                          <th scope="col" className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
-                            他求人サイト（外部ポータルなど）
+                          <th className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
+                            他求人サイト（飛田ジョブなど）
                           </th>
-                          <th scope="col" className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px]">
+                          <th className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px]">
                             他業種ナイトワーク（ソープ等）
                           </th>
                         </tr>
@@ -1367,9 +819,9 @@ export default function ComparisonPage({
                             key={row.criteria} 
                             className={idx % 2 === 0 ? 'bg-white hover:bg-rose-50/30' : 'bg-zinc-50/40 hover:bg-rose-50/30'}
                           >
-                            <th scope="row" className="p-4 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[130px] text-left">
+                            <td className="p-4 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[130px]">
                               {row.criteria}
-                            </th>
+                            </td>
                             <td className="p-4 bg-rose-50/40 border-r border-rose-200/60 font-semibold text-[#3c2a2e] min-w-[220px]">
                               <div className="mb-1.5">
                                 {renderGradeBadge(row.ourShop.grade)}
@@ -1406,7 +858,321 @@ export default function ComparisonPage({
                         ))}
                       </tbody>
                     </table>
-                  )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Direct Consultation Box for Category */}
+            <div className="bg-gradient-to-r from-rose-100/60 via-white to-rose-100/60 border border-rose-200 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-full overflow-hidden border-2 border-secondary/30 shadow-md">
+                <img 
+                  src={CONSULTANT_AVATAR_URL} 
+                  alt="女性サポート統括担当 さくら" 
+                  className="w-full h-full object-cover" 
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="flex-1 text-center sm:text-left">
+                <div className="inline-block bg-white text-secondary text-[11px] font-extrabold px-3 py-0.5 rounded-full border border-rose-200 mb-1.5 shadow-xs">
+                  女性サポート統括担当 さくらより
+                </div>
+                <p className="font-sans text-xs sm:text-sm font-semibold text-on-surface leading-relaxed mb-3">
+                  「『{currentCategory.title}』について、具体的な日給相場や勤務シフト、寮の空き状況など、どんな些細な疑問でも女性目線でお答えします。まずはLINEでお気軽にご相談くださいね。」
+                </p>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleApplyWithCategory(currentCategory)}
+                    className="inline-flex items-center gap-2 bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-black px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
+                  >
+                    <LucideIcon name="MessageCircle" size={16} />
+                    <span>【公式LINE】{currentCategory.title}について相談する（24時間受付）</span>
+                  </button>
+                  <span className="text-[11px] text-zinc-500 font-medium">
+                    ※完全匿名・秘密厳守・相談のみOK
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* ==========================================
+              MODE B: GENERAL SITE COMPARISON OVERVIEW
+             ========================================== */
+          <div>
+            {/* Hero Header */}
+            <header className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+              <div className="inline-flex items-center gap-2 bg-rose-100 text-secondary text-xs sm:text-sm font-black px-4 py-1.5 rounded-full mb-4 shadow-xs">
+                <LucideIcon name="Scale" size={16} />
+                <span>2026年最新版｜飛田新地求人サイト比較＆目的別ガイド</span>
+              </div>
+
+              <h1 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-on-surface leading-tight mb-4">
+                飛田新地求人サイト徹底比較<br />
+                <span className="text-secondary">あなたに最適な働き方</span>が必ず見つかる。
+              </h1>
+
+              <p className="font-sans text-xs sm:text-sm md:text-base text-zinc-600 leading-relaxed max-w-2xl mx-auto mb-6">
+                「スカウト業者と何が違うの？」「未経験や週1、30代でも本当に稼げる？」などの疑問を解消。
+                仲介ピンハネのない料理組合公認の料亭直営公式採用だからこそできる、あなたの希望に合わせた安心の働き方をわかりやすく比較・解説します。
+              </p>
+
+              {/* Key Trust Signals */}
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] sm:text-xs">
+                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
+                  <LucideIcon name="ShieldCheck" size={14} className="text-secondary" />
+                  料理組合公認・料亭直営
+                </span>
+                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
+                  <LucideIcon name="Coins" size={14} className="text-secondary" />
+                  売上完全50%即日全額日払い
+                </span>
+                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
+                  <LucideIcon name="EyeOff" size={14} className="text-secondary" />
+                  ネット写真掲載完全ゼロ
+                </span>
+                <span className="bg-white border border-rose-200 text-zinc-700 px-3 py-1 rounded-full font-bold shadow-2xs flex items-center gap-1">
+                  <LucideIcon name="Ban" size={14} className="text-secondary" />
+                  お酒・連絡先交換一切不要
+                </span>
+              </div>
+            </header>
+
+            {/* OBJECTIVE GUIDE: 飛田新地で働くメリットとデメリット・注意点 */}
+            <section className="mb-16 md:mb-20" id="objective-pros-cons">
+              <div className="text-center max-w-2xl mx-auto mb-8">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-secondary/10 text-secondary border border-secondary/20 mb-2">
+                  <LucideIcon name="Scale" size={13} />
+                  <span>応募前に知っておきたい本音とリアル</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight font-display mb-2">
+                  飛田新地で働く<span className="text-secondary">メリット</span>と<span className="text-zinc-600">デメリット（注意点）</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  良いことばかりをアピールするのではなく、応募前に必ず知っておいていただきたい注意点やリアルな負担も含めて公平に公開しています。
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Merits Card */}
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-emerald-100 shadow-xs">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-emerald-50">
+                    <span className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                      ◎
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold text-zinc-900 font-display">
+                      飛田新地で働くメリット（5大特長）
+                    </h3>
+                  </div>
+                  <ul className="space-y-4">
+                    {TOBITA_PROS_CONS.merits.map((m, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-emerald-500 font-bold shrink-0 mt-0.5">✓</span>
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold text-zinc-900 mb-0.5">
+                            {m.title}
+                          </h4>
+                          <p className="text-xs text-zinc-600 leading-relaxed">
+                            {m.desc}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Demerits & Notes Card */}
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-amber-100 shadow-xs">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-amber-50">
+                    <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm">
+                      ▲
+                    </span>
+                    <h3 className="text-base sm:text-lg font-bold text-zinc-900 font-display">
+                      知っておくべきデメリット・注意点
+                    </h3>
+                  </div>
+                  <ul className="space-y-4">
+                    {TOBITA_PROS_CONS.demeritsAndNotes.map((d, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-amber-500 font-bold shrink-0 mt-0.5">!</span>
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold text-zinc-900 mb-0.5">
+                            {d.title}
+                          </h4>
+                          <p className="text-xs text-zinc-600 leading-relaxed">
+                            {d.desc}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            {/* INDUSTRY COMPARISON: 飛田新地 vs 他ナイトワーク（ソープ・デリヘル・キャバクラ） */}
+            <section className="mb-16 md:mb-20" id="industry-comparison">
+              <div className="flex items-center justify-between gap-3 mb-6">
+                <div>
+                  <div className="text-xs font-extrabold text-secondary tracking-wider mb-1 flex items-center gap-1.5">
+                    <LucideIcon name="Layers" size={14} />
+                    <span>INDUSTRY COMPARISON</span>
+                  </div>
+                  <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface">
+                    飛田新地 vs 他業種（ソープ・デリヘル・キャバクラ）比較
+                  </h2>
+                </div>
+                <span className="hidden sm:inline-block text-xs bg-rose-50 text-secondary border border-rose-200 px-3 py-1 rounded-full font-semibold">
+                  ※横スクロールで全体確認
+                </span>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-rose-100 shadow-md overflow-hidden">
+                <div className="overflow-x-auto scrollbar-thin">
+                  <table className="w-full text-left border-collapse min-w-[850px]">
+                    <thead>
+                      <tr className="border-b border-rose-100 bg-rose-50/40">
+                        <th className="p-4 text-xs font-bold text-zinc-600 w-[180px]">業種・お仕事形態</th>
+                        <th className="p-4 text-xs font-bold text-zinc-600">1回の接客時間</th>
+                        <th className="p-4 text-xs font-bold text-zinc-600">お酒・営業連絡</th>
+                        <th className="p-4 text-xs font-bold text-zinc-600">日給目安・支払い</th>
+                        <th className="p-4 text-xs font-bold text-zinc-600">身体への負担・入浴</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-rose-50 text-xs sm:text-sm">
+                      {INDUSTRY_COMPARISONS.map((item, i) => {
+                        const isTobita = i === 0;
+                        return (
+                          <tr key={i} className={isTobita ? 'bg-rose-50/30' : 'hover:bg-zinc-50/60'}>
+                            <td className="p-4 font-bold text-zinc-900">
+                              <div className="flex items-center gap-1.5 mb-1">
+                                <span>{item.industry}</span>
+                                {isTobita && (
+                                  <span className="text-[10px] bg-secondary text-white px-2 py-0.5 rounded-full font-bold">
+                                    当サイト
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] text-zinc-500 font-normal block">
+                                {item.workStyle}
+                              </span>
+                            </td>
+                            <td className="p-4 text-zinc-700">
+                              <span className={`font-bold ${isTobita ? 'text-secondary' : ''}`}>
+                                {item.timePerCustomer}
+                              </span>
+                            </td>
+                            <td className="p-4 text-zinc-700">
+                              <div>お酒: <span className="font-semibold">{item.alcohol}</span></div>
+                              <div className="mt-0.5 text-zinc-500 text-xs">営業LINE: {item.salesLineContact}</div>
+                            </td>
+                            <td className="p-4 text-zinc-700">
+                              <span className="font-bold text-zinc-900 block">{item.dailyIncome}</span>
+                            </td>
+                            <td className="p-4 text-zinc-700">
+                              <span className="leading-relaxed">{item.showerLabor}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            {/* OBJECTIVE STATS BENCHMARK & DECISION MATRIX */}
+            <FactBenchmarkSection onCtaclick={onCtaclick} />
+
+            {/* SECTION 1: 飛田新地求人サイト・応募方法 4者徹底比較表 */}
+            <section className="mb-16 md:mb-24" id="site-comparison-matrix">
+              <div className="flex items-center justify-between gap-3 mb-6">
+                <div>
+                  <div className="text-xs font-extrabold text-secondary tracking-wider mb-1 flex items-center gap-1.5">
+                    <LucideIcon name="Table" size={14} />
+                    <span>応募方法の違いを比較</span>
+                  </div>
+                  <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface">
+                    飛田新地求人サイト・応募方法 徹底比較
+                  </h2>
+                </div>
+                <span className="hidden sm:inline-block text-xs bg-rose-50 text-secondary border border-rose-200 px-3 py-1 rounded-full font-semibold">
+                  ※横スクロールで全体確認
+                </span>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-rose-100 shadow-md overflow-hidden">
+                <div className="overflow-x-auto scrollbar-thin">
+                  <table className="w-full text-left border-collapse min-w-[900px]">
+                    <thead>
+                      <tr className="border-b border-rose-100">
+                        <th className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-600 w-[16%] min-w-[130px] sticky left-0 z-10 border-r border-rose-100/60">
+                          比較項目
+                        </th>
+                        <th className="p-4 bg-rose-500 text-white font-extrabold text-xs sm:text-sm w-[28%] min-w-[220px] shadow-xs border-r border-rose-600/40">
+                          <div className="flex items-center gap-1.5">
+                            <LucideIcon name="Award" size={16} className="text-yellow-300 flex-shrink-0" />
+                            <span>【公式】飛田ガールズ（料亭直営）</span>
+                          </div>
+                        </th>
+                        <th className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
+                          SNS・街頭スカウト業者
+                        </th>
+                        <th className="p-4 bg-zinc-50 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px] border-r border-zinc-200/60">
+                          他求人サイト（飛田ジョブなど）
+                        </th>
+                        <th className="p-4 bg-zinc-100 font-bold text-xs sm:text-sm text-zinc-700 w-[18.66%] min-w-[180px]">
+                          他業種ナイトワーク（ソープ等）
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-rose-50 text-xs sm:text-sm">
+                      {SITE_COMPARISON_ROWS.map((row, idx) => (
+                        <tr 
+                          key={row.criteria} 
+                          className={idx % 2 === 0 ? 'bg-white hover:bg-rose-50/30' : 'bg-zinc-50/40 hover:bg-rose-50/30'}
+                        >
+                          <td className="p-4 font-bold text-zinc-800 bg-inherit sticky left-0 z-10 border-r border-rose-100/60 min-w-[130px]">
+                            {row.criteria}
+                          </td>
+                          <td className="p-4 bg-rose-50/40 border-r border-rose-200/60 font-semibold text-[#3c2a2e] min-w-[220px]">
+                            <div className="mb-1.5">
+                              {renderGradeBadge(row.ourShop.grade)}
+                            </div>
+                            <p className="leading-snug font-medium text-xs sm:text-sm">
+                              {row.ourShop.text}
+                            </p>
+                          </td>
+                          <td className="p-4 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
+                            <div className="mb-1.5">
+                              {renderGradeBadge(row.scoutAgency.grade)}
+                            </div>
+                            <p className="leading-snug text-xs sm:text-sm text-zinc-600">
+                              {row.scoutAgency.text}
+                            </p>
+                          </td>
+                          <td className="p-4 text-zinc-600 border-r border-zinc-200/60 min-w-[180px]">
+                            <div className="mb-1.5">
+                              {renderGradeBadge(row.generalPortal.grade)}
+                            </div>
+                            <p className="leading-snug text-xs sm:text-sm text-zinc-600">
+                              {row.generalPortal.text}
+                            </p>
+                          </td>
+                          <td className="p-4 text-zinc-600 min-w-[180px]">
+                            <div className="mb-1.5">
+                              {renderGradeBadge(row.otherNightwork.grade)}
+                            </div>
+                            <p className="leading-snug text-xs sm:text-sm text-zinc-600">
+                              {row.otherNightwork.text}
+                            </p>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
 
                 {/* Warning Callout Box for Scouts */}
@@ -1419,73 +1185,8 @@ export default function ComparisonPage({
                       【警告】街頭やSNS裏垢（X/旧Twitter）のスカウト業者経由は絶対にNG！
                     </h3>
                     <p className="text-zinc-600 text-xs leading-relaxed">
-                      スカウトを通すと、あなたの売上から毎月10〜30%が「紹介料」として永久に天引きされます。また個人情報の流出や退職時の脅迫トラブルも後を絶ちません。信太山新地は<strong className="text-secondary font-black">旅館直営公式採用（信太山ガールズ）</strong>から応募することで、仲介手数料ゼロ・高額バック即日全額手渡し・時給1万円保証・日給保証が約束されます。
+                      スカウトを通すと、あなたの売上から毎月10〜30%が「紹介料」として永久に天引きされます。また個人情報の流出や退職時の脅迫トラブルも後を絶ちません。飛田新地は**料理組合公認の料亭直営公式採用（飛田ガールズ）**から応募することで、仲介手数料ゼロ・売上完全50%日払いが保証されます。
                     </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 3: 15分単位の標準報酬設定＆時給換算表（具体的数字データ） */}
-              <div className="bg-white rounded-3xl border border-rose-200/80 p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-secondary font-black text-xs bg-rose-100 px-3 py-1 rounded-full flex items-center gap-1">
-                    <LucideIcon name="Coins" size={13} />
-                    <span>具体的数字で見る給与体系</span>
-                  </span>
-                </div>
-                <h3 className="font-display font-black text-lg sm:text-2xl text-zinc-900 mb-2">
-                  信太山新地のコース時間と支給額・時給換算データ表
-                </h3>
-                <p className="text-xs sm:text-sm text-zinc-600 mb-6 leading-relaxed">
-                  1コース最短15分からスタート。時給換算15,200円の高額還元率で、雑費や天引きは完全0円です。
-                </p>
-
-                <div className="overflow-x-auto scrollbar-thin">
-                  <table className="w-full text-xs sm:text-sm border-collapse min-w-[640px]">
-                    <caption className="sr-only">
-                      信太山新地の15分単位コース料金・キャスト支給額・時給換算表
-                    </caption>
-                    <thead>
-                      <tr className="bg-rose-50/70 border-b border-rose-200 text-zinc-800">
-                        <th scope="col" className="py-3.5 px-4 text-left font-bold w-[18%]">コース時間</th>
-                        <th scope="col" className="py-3.5 px-4 text-left font-bold w-[22%]">キャスト手取り支給額</th>
-                        <th scope="col" className="py-3.5 px-4 text-left font-bold w-[22%]">時給換算相当額</th>
-                        <th scope="col" className="py-3.5 px-4 text-left font-bold w-[38%]">特徴・保障制度</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-100">
-                      {COURSE_REWARD_SCHEDULE.map((item) => (
-                        <tr key={item.courseTime} className="hover:bg-rose-50/30">
-                          <th scope="row" className="py-3 px-4 font-bold text-zinc-900 text-left">
-                            {item.courseTime}コース
-                          </th>
-                          <td className="py-3 px-4 font-black text-rose-600 text-base">
-                            {item.reward.toLocaleString()}円
-                          </td>
-                          <td className="py-3 px-4 font-bold text-zinc-800">
-                            時給換算 約{item.hourlyEquivalent.toLocaleString()}円
-                          </td>
-                          <td className="py-3 px-4 text-zinc-600 text-xs">
-                            {item.note}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-4 border-t border-rose-100">
-                  <div className="bg-rose-50/60 p-3 rounded-xl border border-rose-100">
-                    <span className="font-bold text-rose-700 block mb-0.5">時給10,000円保証</span>
-                    <span className="text-zinc-600 text-[11px]">客足に関係なく最低時給1万円を保証。待機損がありません。</span>
-                  </div>
-                  <div className="bg-rose-50/60 p-3 rounded-xl border border-rose-100">
-                    <span className="font-bold text-rose-700 block mb-0.5">日給8万〜10万円保証</span>
-                    <span className="text-zinc-600 text-[11px]">12時間フル待機時の日給保証制度あり。確実な手取りを確保。</span>
-                  </div>
-                  <div className="bg-rose-50/60 p-3 rounded-xl border border-rose-100">
-                    <span className="font-bold text-rose-700 block mb-0.5">天引き完全0円</span>
-                    <span className="text-zinc-600 text-[11px]">厚生費・衣装代・写真代などの中抜き一切なし、100%全額手渡し。</span>
                   </div>
                 </div>
               </div>
@@ -1501,7 +1202,7 @@ export default function ComparisonPage({
             />
 
             {/* ========================================================
-                信太山新地の旅館直営が選ばれる3つの理由
+                飛田新地の料亭直営が選ばれる3つの理由
                ======================================================== */}
             <section className="mb-14 sm:mb-20 scroll-mt-24" id="section-reasons-direct">
               <div className="text-center max-w-2xl mx-auto mb-10">
@@ -1510,10 +1211,10 @@ export default function ComparisonPage({
                   <span>3 REASONS WHY GIRLS CHOOSE DIRECT</span>
                 </div>
                 <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-on-surface mb-3">
-                  信太山新地の旅館直営が選ばれる3つの理由
+                  飛田新地の料亭直営が選ばれる3つの理由
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                  スカウト業者や他求人サイト、一般ナイトワークと比べて、なぜ旅館直営公式採用が圧倒的に選ばれているのか？その決定的な3つの違いをご説明します。
+                  スカウト業者や他求人サイト、一般ナイトワークと比べて、なぜ料亭直営公式採用が圧倒的に選ばれているのか？その決定的な3つの違いをご説明します。
                 </p>
               </div>
 
@@ -1525,13 +1226,13 @@ export default function ComparisonPage({
                       01
                     </div>
                     <div className="text-[11px] font-black text-secondary bg-rose-50 px-2.5 py-1 rounded-lg inline-block mb-2">
-                      他求人サイト（外部代理店など）との違い
+                      他求人サイト（飛田ジョブなど）との違い
                     </div>
                     <h3 className="font-display font-black text-base sm:text-lg text-zinc-900 mb-3 leading-snug">
                       中間コストゼロで待遇を最大還元
                     </h3>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      一般的な求人サイトは広告掲載料や仲介コストが発生します。信太山ガールズは旅館直営のため中間マージン完全0円。15分短時間高額バック・時給1万円保証・即日日払いや個室寮補助、交通費全額支給など、働く女性へ最大還元しています。
+                      一般的な求人サイトは広告掲載料や仲介コストが発生します。飛田ガールズは料亭直営のため中間マージン完全0円。売上50%即日日払いや個室寮補助、交通費全額支給など、働く女性へ最大還元しています。
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-rose-100 flex items-center justify-between text-xs font-bold text-secondary">
@@ -1550,14 +1251,14 @@ export default function ComparisonPage({
                       街頭・SNSスカウト業者との違い
                     </div>
                     <h3 className="font-display font-black text-base sm:text-lg text-zinc-900 mb-3 leading-snug">
-                      お給料を引かれ続ける心配がありません
+                      一生搾取されるピンハネのリスクを完全排除
                     </h3>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      SNS（X/Twitter・インスタ）のスカウト業者を通すと、毎月10〜30%もの紹介料がお給料から引かれてしまいます。当店は旅館直営の直接採用ですので、不当な中抜きや個人情報トラブルの心配がなく、稼いだお給料がそのまま全額手元に残ります。
+                      SNS（X/Twitter・インスタ）の裏垢スカウト業者を通すと、毎月10〜30%が永久に天引きされます。料亭直営なら組合公認店舗への直接採用のため、ピンハネや個人情報流出・トラブルのリスクを完全排除します。
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-rose-100 flex items-center justify-between text-xs font-bold text-secondary">
-                    <span>紹介料・天引き：一切なし</span>
+                    <span>ピンハネ・天引き：一切なし</span>
                     <LucideIcon name="ShieldCheck" size={16} className="text-emerald-600" />
                   </div>
                 </div>
@@ -1575,7 +1276,7 @@ export default function ComparisonPage({
                       顔出し不要＆お酒不要で負担最小限
                     </h3>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                      街全体で一般人の撮影が禁止されているためネットへの写真掲載100%ナシ。お酒を飲む必要がなく、客への営業LINEや同伴も禁止。最短15分〜60分の短時間接客で心身の負担を最小限に抑えられます（常連様が多く延長も入りやすい環境です）。
+                      街全体で一般人の撮影が禁止されているためネットへの写真掲載100%ナシ。お酒を飲む必要がなく、客への営業LINEや同伴も禁止。1回15〜20分の短時間接客で心身の負担を最小限に抑えられます。
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-rose-100 flex items-center justify-between text-xs font-bold text-secondary">
@@ -1586,21 +1287,36 @@ export default function ComparisonPage({
               </div>
             </section>
 
+            {/* INTERACTIVE SALARY SIMULATOR */}
+            <div className="mb-14 sm:mb-20">
+              <SalaryCalculator onCtaclick={onCtaclick} />
+            </div>
+
+            {/* SCOUT SAFETY & FRAUD PREVENTION CHECKLIST */}
+            <div className="mb-14 sm:mb-20">
+              <ScoutSafetyChecker onCtaclick={onCtaclick} />
+            </div>
+
+            {/* STATION TRANSIT & LOCAL ACCESS GUIDE */}
+            <div className="mb-14 sm:mb-20">
+              <AccessGuide onCtaclick={onCtaclick} />
+            </div>
+
             {/* ========================================================
-                あなたにぴったりの働き方から探す（8つのタイプ別ガイド）
+                目的別・あなたの希望に合った求人スタイル（8大ターゲット別）
                ======================================================== */}
             <section className="mb-14 sm:mb-20 scroll-mt-24" id="section-target-categories">
               <div className="text-center max-w-2xl mx-auto mb-10">
                 <div className="inline-flex items-center gap-1.5 bg-rose-100 text-secondary text-xs font-black px-4 py-1.5 rounded-full mb-3 shadow-xs">
                   <LucideIcon name="Sparkles" size={14} />
-                  <span>8 WORKSTYLES</span>
+                  <span>8 TARGET CATEGORIES</span>
                 </div>
                 <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-on-surface mb-3">
-                  あなたにぴったりの働き方から探す（8つのタイプ別ガイド）
+                  目的別・あなたの希望に合った求人スタイル（8大ターゲット別）
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-                  未経験、高収入、Wワーク、寮希望など、あなたの生活スタイルに合わせたお仕事スタイルです。<br className="hidden sm:inline" />
-                  気になるタイプを選ぶと、詳しいメリットや給与の目安、よくある質問をご覧いただけます。
+                  未経験、高収入、Wワーク、寮希望など、あなたのライフスタイルに合わせた専用求人情報です。<br className="hidden sm:inline" />
+                  気になるカテゴリーを選ぶと、詳しいメリット・給与モデル・Q&Aをご覧いただけます。
                 </p>
               </div>
 
@@ -1655,12 +1371,11 @@ export default function ComparisonPage({
                 </span>
               </div>
               <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface mb-3">
-                1. 仕事内容｜店先顔見せなし・洋室個室での短時間接客（15分〜60分・絶対ゴム着用）
+                1. 仕事内容｜和室でのおもてなし接客・お酒や営業は一切不要
               </h2>
               <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-3xl mb-8">
-                信太山新地の旅館でのお仕事は、店先での顔見せが一切なく、個室待機からスタートします。
-                仲居さんがお客様の希望に合わせてマッチングし、内線電話が入ったら清潔な洋室・ベッドのお部屋へ移動。
-                1コース最短15分〜60分で、常連さんが多いため延長も入りやすく、お部屋の掃除や片付けもすべて仲居さんが行うため手伝う必要はありません。
+                飛田新地の当店でのお仕事は、老舗料亭の和室（座敷）でお客様と会話を楽しむ「おもてなし接客」です。
+                お酒を飲む必要は一切なく、呼び込みや営業活動も不要。未経験の方でも自然体でスタートできます。
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
@@ -1669,10 +1384,10 @@ export default function ComparisonPage({
                     <LucideIcon name="HeartHandshake" size={20} />
                   </div>
                   <h3 className="font-bold text-zinc-900 text-sm sm:text-base mb-1.5">
-                    仲居さんによるマッチング
+                    座敷でのおもてなし・和室接客
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    旅館に入られたお客様の希望や好みに合わせ、仲居さんが出勤メンバーの中から選んでマッチング。内線電話が入ったらお部屋へ移動します。
+                    お酒を飲む必要は一切ありません。お茶やジュースなどソフトドリンク中心のおもてなしなので、二日酔いや体調不良の心配がなく、翌日の予定にも響きません。
                   </p>
                 </div>
 
@@ -1681,10 +1396,22 @@ export default function ComparisonPage({
                     <LucideIcon name="Clock" size={20} />
                   </div>
                   <h3 className="font-bold text-zinc-900 text-sm sm:text-base mb-1.5">
-                    1回15〜60分の短時間接客（延長あり）
+                    1回15〜20分の短時間接客
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    1コースは最短15分から（30分・45分・60分なども選択可能）。当店は常連さんが多いため延長も入りやすく、効率よく高収入を得られます。
+                    1人のお客様に対する接客時間はわずか15〜20分程度です。長時間の拘束やお風呂洗いなどの重労働・肉体疲労は一切ありません。
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-rose-100 shadow-xs hover:border-rose-300 transition-colors">
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 text-secondary flex items-center justify-center mb-3">
+                    <LucideIcon name="UserCheck" size={20} />
+                  </div>
+                  <h3 className="font-bold text-zinc-900 text-sm sm:text-base mb-1.5">
+                    呼び込み・営業活動ゼロ
+                  </h3>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    通りへのお声がけや呼び込み・ご案内は専任の仲居さん（おばちゃん）が全て行います。自分から営業するストレスはありません。
                   </p>
                 </div>
 
@@ -1693,22 +1420,10 @@ export default function ComparisonPage({
                     <LucideIcon name="ShieldCheck" size={20} />
                   </div>
                   <h3 className="font-bold text-zinc-900 text-sm sm:text-base mb-1.5">
-                    絶対ゴム着用＆嫌な要求はお断り
+                    女性保護と安心の防犯体制
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    組合ルールとしてゴムなし行為は禁止されており安全面が徹底されています。嫌がるリクエストは断れ、強引な場合は即座に退室OKです。
-                  </p>
-                </div>
-
-                <div className="bg-white rounded-2xl p-5 sm:p-6 border border-rose-100 shadow-xs hover:border-rose-300 transition-colors">
-                  <div className="w-10 h-10 rounded-xl bg-rose-50 text-secondary flex items-center justify-center mb-3">
-                    <LucideIcon name="Sparkles" size={20} />
-                  </div>
-                  <h3 className="font-bold text-zinc-900 text-sm sm:text-base mb-1.5">
-                    掃除・片付け不要＆安心の入店ルール
-                  </h3>
-                  <p className="text-xs text-zinc-600 leading-relaxed">
-                    お部屋の片付けや掃除は仲居さんが行うため手伝い不要。飲酒されている方、未成年の方、日本語が通じない外国人客はお断りしています。
+                    全室に防犯設備完備。仲居さんがすぐ近くに控えており、料理組合の厳格な規約のもと、嫌なお客様や無理な要求はきっぱり拒否できます。
                   </p>
                 </div>
               </div>
@@ -1722,10 +1437,10 @@ export default function ComparisonPage({
                   </span>
                 </div>
                 <h3 className="font-display font-black text-lg sm:text-xl text-zinc-900 mb-2">
-                  「実際に何をするの？」1回の接客サービスの流れ（15分〜60分）
+                  「実際に何をするの？」イメージできる1回の接客の流れ
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-6">
-                  通りに座る顔見せは一切なし。仲居さんのマッチングと時間管理による安心の5ステップです。
+                  難しいルールや営業ノルマは一切なし。1回わずか15〜20分のシンプルな5ステップです。
                 </p>
 
                 {/* Steps Flow Grid */}
@@ -1737,10 +1452,10 @@ export default function ComparisonPage({
                         ①
                       </div>
                       <h4 className="font-bold text-xs sm:text-sm text-zinc-900 mb-1">
-                        仲居さんマッチング
+                        お客様をお部屋へご案内
                       </h4>
                       <p className="text-[11px] text-zinc-600 leading-relaxed">
-                        お客様の希望に合わせ仲居さんが出勤メンバーからマッチング。内線電話が入ったらお部屋へ移動します。
+                        玄関でのお声がけは仲居さんが担当。お客様と笑顔で個室の座敷へ入ります。
                       </p>
                     </div>
                   </div>
@@ -1752,10 +1467,10 @@ export default function ComparisonPage({
                         ②
                       </div>
                       <h4 className="font-bold text-xs sm:text-sm text-zinc-900 mb-1">
-                        入室・笑顔でご挨拶
+                        お飲み物・お菓子を用意
                       </h4>
                       <p className="text-[11px] text-zinc-600 leading-relaxed">
-                        清潔な洋室・ベッドのお部屋でお待ちのお客様（手消毒・シャワー済み）に笑顔で挨拶します。
+                        仲居さんが用意したお茶や冷たいお飲み物、お菓子をお出ししておもてなし。
                       </p>
                     </div>
                   </div>
@@ -1767,10 +1482,10 @@ export default function ComparisonPage({
                         ③
                       </div>
                       <h4 className="font-bold text-xs sm:text-sm text-zinc-900 mb-1">
-                        サービス＆絶対ゴム着用
+                        15〜20分ほど会話
                       </h4>
                       <p className="text-[11px] text-zinc-600 leading-relaxed">
-                        会話・キス・生フェラ・ゴム着用での挿入が基本。組合ルールでゴムなしは禁止、嫌な要求は即中断OKです。
+                        世間話や大阪観光のお話でリラックス。お酒を飲む必要は一切ありません！
                       </p>
                     </div>
                   </div>
@@ -1782,10 +1497,10 @@ export default function ComparisonPage({
                         ④
                       </div>
                       <h4 className="font-bold text-xs sm:text-sm text-zinc-900 mb-1">
-                        内線ワンコールで終了
+                        時間になったら終了
                       </h4>
                       <p className="text-[11px] text-zinc-600 leading-relaxed">
-                        1コース15分〜60分。仲居さんがタイマー計測し終了の内線電話（ワンコール）で終了。常連さんが多く延長も入りやすいです。
+                        仲居さんが時間を正確に管理。時間通りに終了し、無理な引き延ばしもゼロ。
                       </p>
                     </div>
                   </div>
@@ -1797,10 +1512,10 @@ export default function ComparisonPage({
                         ⑤
                       </div>
                       <h4 className="font-bold text-xs sm:text-sm text-zinc-900 mb-1">
-                        シャワー＆お見送り
+                        次のお客様へ
                       </h4>
                       <p className="text-[11px] text-zinc-600 leading-relaxed">
-                        シャワーを浴びてお見送り。お部屋の片付けや掃除は仲居さんが行うため手伝う必要はありません。
+                        お部屋の片付けや清掃は仲居さんが担当。重労働のお風呂掃除等もありません。
                       </p>
                     </div>
                   </div>
@@ -1817,7 +1532,7 @@ export default function ComparisonPage({
                     </h4>
                     <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
                       当店に在籍する女性の<strong>90%以上がナイトワーク未経験</strong>からのスタートです。
-                      初日のお仕事前に専任の女性スタッフが約30分かけてお茶の出し方や立ち居振る舞いを丁寧にお教えしますので、特別な知識やスキルは一切不要です。
+                      初日のお仕事前に専任の女性スタッフが約30分かけてご挨拶や接客マナーを丁寧にお教えしますので、特別な知識やスキルは一切不要です。
                     </p>
                   </div>
                 </div>
@@ -1837,23 +1552,23 @@ export default function ComparisonPage({
                 </span>
               </div>
               <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface mb-3">
-                2. 給料｜15分単位の短時間高額バック・全額即日手渡し日払い
+                2. 給料｜売上50%完全バック・全額即日手渡し日払い
               </h2>
               <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-3xl mb-8">
-                旅館直営公式採用だからこそ、スカウト業者や仲介会社のような不当な紹介料の天引きや中抜き（10〜30%）は一切ありません。
-                時給1万円保証や日給保証、高額なコースバックが退勤時に全額現金手渡しされます。
+                料理組合公認の料亭直営公式採用だからこそ、スカウト業者や仲介会社のような紹介料ピンハネ（10〜30%搾取）は一切ありません。
+                当日の売上50%完全バックがその場で全額現金手渡しされます。
               </p>
 
               {/* Stat Highlights */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
                 <div className="bg-white rounded-2xl p-4 sm:p-5 border border-rose-100 shadow-xs text-center">
                   <div className="text-xs text-zinc-500 font-bold mb-1">想定日給目安</div>
-                  <div className="text-xl sm:text-2xl font-black text-secondary">5万〜12万円超</div>
+                  <div className="text-xl sm:text-2xl font-black text-secondary">3万〜15万円超</div>
                   <div className="text-[11px] text-zinc-500 mt-1">平均日給 5万〜8万円</div>
                 </div>
                 <div className="bg-white rounded-2xl p-4 sm:p-5 border border-rose-100 shadow-xs text-center">
-                  <div className="text-xs text-zinc-500 font-bold mb-1">給与システム</div>
-                  <div className="text-xl sm:text-2xl font-black text-secondary">コース別高額支給</div>
+                  <div className="text-xs text-zinc-500 font-bold mb-1">給与バック率</div>
+                  <div className="text-xl sm:text-2xl font-black text-zinc-900">完全 50%</div>
                   <div className="text-[11px] text-emerald-600 font-bold mt-1">仲介料・天引き0円</div>
                 </div>
                 <div className="bg-white rounded-2xl p-4 sm:p-5 border border-rose-100 shadow-xs text-center">
@@ -2005,11 +1720,11 @@ export default function ComparisonPage({
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                 <div className="bg-white rounded-2xl p-5 border border-rose-100 shadow-xs text-center sm:text-left">
                   <div className="inline-block bg-amber-100 text-amber-900 text-[11px] font-black px-2.5 py-0.5 rounded-full mb-2">
-                    昼だけシフト
+                    朝シフト【大歓迎】
                   </div>
-                  <h3 className="font-bold text-zinc-900 text-sm mb-1">10:00〜18:00</h3>
+                  <h3 className="font-bold text-zinc-900 text-sm mb-1">10:00〜17:00</h3>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    主婦・昼職OLの副業・学生に大人気。夜遅くならず、終電の心配も不要です。
+                    朝シフト（10:00〜17:00）大歓迎！主婦・昼職OLの副業・学生に大人気。夕方に帰れるため夜遅くならず安心です。
                   </p>
                 </div>
 
@@ -2058,58 +1773,58 @@ export default function ComparisonPage({
                 </span>
               </div>
               <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface mb-3">
-                5. エリア｜大阪府和泉市・信太山新地（JR信太山駅・送迎・専用駐車場完備）
+                5. エリア｜大阪・飛田新地（主要駅好アクセス・通りの特徴）
               </h2>
               <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-3xl mb-8">
-                大阪府和泉市に位置する伝統ある信太山新地。料亭ではなく「旅館」営業で、店先での顔見せが一切ない安心の環境です。JR阪和線「信太山駅」から徒歩圏内、主要駅からの送迎やマイカー・バイク通勤用の専用駐車場も完備しています。
+                関西屈指の伝統ある歓楽街・飛田新地料理組合公認エリア。各線主要ターミナル駅からのアクセスが抜群で、通りの雰囲気や客層によって働き方を選べます。
               </p>
 
               {/* Station Access */}
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-rose-100 shadow-sm mb-6">
                 <h3 className="font-bold text-sm sm:text-base text-zinc-900 mb-4 flex items-center gap-2">
                   <LucideIcon name="MapPin" size={18} className="text-secondary" />
-                  <span>アクセス＆通勤サポート</span>
+                  <span>主要駅からのアクセス</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
                   <div className="bg-rose-50/40 p-4 rounded-2xl border border-rose-100">
-                    <div className="font-bold text-zinc-900 mb-1">JR阪和線 信太山駅</div>
-                    <div className="text-secondary font-black text-base">徒歩約5分</div>
-                    <p className="text-zinc-500 text-xs mt-1">天王寺・堺・和歌山方面から直通アクセス</p>
+                    <div className="font-bold text-zinc-900 mb-1">地下鉄 動物園前駅</div>
+                    <div className="text-secondary font-black text-base">徒歩5分</div>
+                    <p className="text-zinc-500 text-xs mt-1">Osaka Metro御堂筋線・堺筋線</p>
                   </div>
                   <div className="bg-rose-50/40 p-4 rounded-2xl border border-rose-100">
-                    <div className="font-bold text-zinc-900 mb-1">主要ターミナル送迎</div>
-                    <div className="text-secondary font-black text-base">無料送迎あり</div>
-                    <p className="text-zinc-500 text-xs mt-1">新大阪・なんば・天王寺・南海沿線・自宅近く</p>
+                    <div className="font-bold text-zinc-900 mb-1">JR・近鉄 天王寺駅</div>
+                    <div className="text-secondary font-black text-base">徒歩10分</div>
+                    <p className="text-zinc-500 text-xs mt-1">JR環状線・御堂筋線・谷町線</p>
                   </div>
                   <div className="bg-rose-50/40 p-4 rounded-2xl border border-rose-100">
-                    <div className="font-bold text-zinc-900 mb-1">マイカー・バイク通勤</div>
-                    <div className="text-secondary font-black text-base">専用駐車場完備</div>
-                    <p className="text-zinc-500 text-xs mt-1">人目につかず車やバイクで直行直帰OK（無料）</p>
+                    <div className="font-bold text-zinc-900 mb-1">JR 新今宮駅</div>
+                    <div className="text-secondary font-black text-base">徒歩7分</div>
+                    <p className="text-zinc-500 text-xs mt-1">JR環状線・南海本線</p>
                   </div>
                 </div>
               </div>
 
-              {/* 3 Main Environment Guide */}
+              {/* 3 Main Streets Guide */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                 <div className="bg-white rounded-2xl p-5 border border-rose-100 shadow-xs">
-                  <span className="text-xs font-black text-white bg-secondary px-2.5 py-0.5 rounded-full">店先顔見せなし</span>
-                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">旅館個室・スタンド待機</h4>
+                  <span className="text-xs font-black text-white bg-secondary px-2.5 py-0.5 rounded-full">青春通り</span>
+                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">20代中心・活気と高回転</h4>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    通りに座る必要はなく、お仕事が入るまで個室で自由待機。身バレ・顔バレの心配が極めて低い安心の環境です。
+                    20代前半〜中盤の女性が多く活躍。街で最も活気があり、スピード重視で高収入を目指す方に人気です。
                   </p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-rose-100 shadow-xs">
-                  <span className="text-xs font-black text-white bg-rose-600 px-2.5 py-0.5 rounded-full">毎月20日一斉休業</span>
-                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">確実なリセット・体調管理</h4>
+                  <span className="text-xs font-black text-white bg-rose-600 px-2.5 py-0.5 rounded-full">メイン通り</span>
+                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">20代〜30代・安定稼働</h4>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    曜日に関わらず毎月20日はエリア全体が一斉休業日。気兼ねなく完全オフを楽しめ、無理なく続けられます。
+                    紳士的で落ち着いた常連客が多く、初心者にも最も安心。客層が良いためマイペースに安定して稼げます。
                   </p>
                 </div>
                 <div className="bg-white rounded-2xl p-5 border border-rose-100 shadow-xs">
-                  <span className="text-xs font-black text-white bg-zinc-700 px-2.5 py-0.5 rounded-full">託児・出稼ぎ支援</span>
-                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">幅広い女性を温かくサポート</h4>
+                  <span className="text-xs font-black text-white bg-zinc-700 px-2.5 py-0.5 rounded-full">大門通り・他</span>
+                  <h4 className="font-bold text-zinc-900 text-sm mt-3 mb-1.5">20代後半〜30代・高客単価</h4>
                   <p className="text-xs text-zinc-600 leading-relaxed">
-                    託児所完備や費用負担、家電付き個室寮（出稼ぎ1日0〜2,000円）、往復交通費支給で全国から歓迎しています。
+                    落ち着いたアットホームな雰囲気。客単価が高く、のんびりマイペースに無理なく働きたい方に最適です。
                   </p>
                 </div>
               </div>
@@ -2155,7 +1870,7 @@ export default function ComparisonPage({
                     6. よくある質問 FAQ｜不安解消＆FAQ100選
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed mt-1">
-                    応募前の不安を解消する厳選Q&Aに加え、全119問のFAQデータベースから気になる疑問を直接検索・確認できます。
+                    応募前の不安を解消する厳選Q&Aに加え、全119問のよくある質問一覧から気になる疑問を直接検索・確認できます。
                   </p>
                 </div>
                 {onNavigateFaq && (
@@ -2224,7 +1939,7 @@ export default function ComparisonPage({
                         setFaqCategory('all');
                       }
                     }}
-                    placeholder="気になるキーワードでFAQ100選を検索（例: お酒、身バレ、日払い、身分証、30代、ノルマ）"
+                    placeholder="気になるキーワードでFAQ100選を検索（例: お酒、身バレ、日払い、住民票、30代、ノルマ）"
                     className="w-full bg-zinc-50 border border-zinc-200 focus:border-secondary focus:bg-white rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-zinc-800 placeholder-zinc-400 outline-hidden transition-all"
                   />
                   {faqSearchQuery && (
@@ -2388,10 +2103,10 @@ export default function ComparisonPage({
                   </div>
                   <div>
                     <h4 className="font-bold text-xs sm:text-sm text-zinc-800">
-                      信太山新地求人 FAQ100選（全119問の完全データベース）
+                      飛田新地求人 FAQ100選（全119問のQ&A）
                     </h4>
                     <p className="text-[11px] sm:text-xs text-zinc-500">
-                      応募・給料・身バレ・寮・Wワーク・退店など8大テーマ別の専用ページもご用意しています。
+                      応募・給料・身バレ・寮・Wワーク・退店など8大テーマ別のQ&Aもご用意しています。
                     </p>
                   </div>
                 </div>
@@ -2401,7 +2116,7 @@ export default function ComparisonPage({
                     onClick={() => onNavigateFaq()}
                     className="bg-secondary hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-2xs transition-all flex items-center gap-1 cursor-pointer shrink-0"
                   >
-                    <span>FAQ専用ページを見る</span>
+                    <span>よくある質問（FAQ）を見る</span>
                     <LucideIcon name="ArrowRight" size={14} />
                   </button>
                 ) : (
@@ -2409,7 +2124,7 @@ export default function ComparisonPage({
                     href="/faq"
                     className="bg-secondary hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-2xs transition-all flex items-center gap-1 cursor-pointer shrink-0"
                   >
-                    <span>FAQ専用ページを見る</span>
+                    <span>よくある質問（FAQ）を見る</span>
                     <LucideIcon name="ArrowRight" size={14} />
                   </a>
                 )}
@@ -2472,13 +2187,13 @@ export default function ComparisonPage({
               <div className="text-center max-w-2xl mx-auto mb-8">
                 <div className="inline-flex items-center gap-1.5 bg-rose-100 text-secondary text-xs font-black px-3.5 py-1 rounded-full mb-3">
                   <LucideIcon name="FileText" size={14} />
-                  <span>SPECIFICATIONS</span>
+                  <span>募集条件</span>
                 </div>
                 <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl text-on-surface mb-3">
-                  採用基準・詳しいお仕事条件一覧
+                  募集要項｜料亭直営の安心お仕事条件一覧
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-600">
-                  信太山新地 旅館直営公式の詳しい採用条件とお給料の詳細です。
+                  飛田新地料理組合公認の料亭直営だから安心。お給料や勤務条件をわかりやすくまとめました。
                 </p>
               </div>
 
@@ -2531,7 +2246,7 @@ export default function ComparisonPage({
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-[#06C755] hover:bg-[#05b34c] text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
                     >
                       <LucideIcon name="MessageCircle" size={22} className="text-white" />
-                      <span>信太山新地の当店へLINEで応募・相談する（24時間受付）</span>
+                      <span>公式LINEで今すぐ相談する（24時間受付）</span>
                     </button>
                   </div>
 
@@ -2559,17 +2274,12 @@ export default function ComparisonPage({
                   <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-rose-100 text-left">
                     <img
                       src={CONSULTANT_AVATAR_URL}
-                      alt="女性サポート統括担当 あおい"
+                      alt="女性サポート統括担当 さくら"
                       className="w-12 h-12 rounded-full object-cover border border-rose-200 flex-shrink-0"
                       loading="lazy"
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        target.onerror = null;
-                        target.src = '/images/shinodayama_advisor_sakura_1792225964799.jpg';
-                      }}
                     />
                     <div className="text-xs text-zinc-600">
-                      <span className="font-bold text-zinc-900 block text-xs">女性サポート統括担当 あおいより</span>
+                      <span className="font-bold text-zinc-900 block text-xs">女性サポート統括担当 さくらより</span>
                       「無理な勧誘やしつこいご連絡は一切いたしません。あなたのペースで、気になることを何でも聞いてくださいね。」
                     </div>
                   </div>

@@ -24,30 +24,9 @@ export default function Hero({ content, onCtaclick, onBlogClick, articles, onArt
 
   useEffect(() => {
     if (articles && articles.length > 0) {
-      // Prioritize the top recommended articles that have dedicated photographic assets matching their exact content
-      const prioritySlugs = [
-        'ryotei-culture-japanese-manner-elegance',
-        'shinodayamashinchi-interview-requirements-documents',
-        'night-routine-starry-sky-reset-guide',
-        'skincare-beauty-routine-clear-skin',
-        'room-interior-flowers-good-luck-tips',
-        'recruiter-direct-interview',
-        'cast-direct-interview',
-        'shinodayamashinchi-salary-system',
-        'shinodayamashinchi-housing-support',
-        'shinodayamashinchi-privacy-guide'
-      ];
-
-      const featured = prioritySlugs
-        .map((slug) => articles.find((a) => a.slug === slug))
-        .filter((a): a is BlogArticle => Boolean(a));
-
-      if (featured.length >= 5) {
-        setRandomArticles(featured.slice(0, 5));
-      } else {
-        const remaining = articles.filter((a) => !prioritySlugs.includes(a.slug));
-        setRandomArticles([...featured, ...remaining].slice(0, 5));
-      }
+      // Shuffle and pick 5 articles
+      const shuffled = [...articles].sort(() => 0.5 - Math.random());
+      setRandomArticles(shuffled.slice(0, 5));
     }
   }, [articles]);
 
@@ -65,62 +44,34 @@ export default function Hero({ content, onCtaclick, onBlogClick, articles, onArt
           transition={{ duration: 0.5, ease: 'easeOut' }}
           id="hero-tagline"
         >
-          <span className="relative inline-flex h-2 w-2 mr-2 rounded-full bg-secondary animate-ping align-middle" />
+          <span className="relative flex h-2 w-2 inline-block mr-2 rounded-full bg-secondary animate-ping align-middle" />
           {content.tagline}
         </motion.div>
 
         {/* Main Display Title */}
         <motion.h1 
-          className="font-display font-extrabold text-2xl md:text-4xl lg:text-5xl text-on-surface leading-tight mb-6 break-words"
+          className="font-display font-extrabold text-2xl md:text-5xl lg:text-5xl text-on-surface leading-tight mb-6 break-words"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
           id="hero-title"
         >
-          <span className="block mb-2 sm:mb-3">{content.titleLine1}</span>
-          <span className="block">
-            {content.titleLine2.includes('信太山ガールズ') ? (
-              <>
-                {content.titleLine2.split('信太山ガールズ')[0]}
-                <span className="text-red-600 font-black">信太山ガールズ</span>
-                {content.titleLine2.split('信太山ガールズ')[1]}
-              </>
-            ) : (
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700">{content.titleLine2}</span>
-            )}
-          </span>
+          {content.titleLine1}<br className="block md:hidden" />
+          <span className="text-secondary bg-clip-text">{content.titleLine2}</span>
         </motion.h1>
 
         {/* Sub description */}
-        <motion.div 
-          className="font-sans text-sm sm:text-base text-zinc-600 leading-relaxed mb-8 max-w-2xl px-2 sm:px-0 text-center space-y-3 sm:space-y-3.5"
+        <motion.p 
+          className="font-sans text-sm md:text-lg text-on-surface-variant leading-relaxed mb-8 max-w-2xl px-2 sm:px-0"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
           id="hero-description"
         >
-          {content.descriptionParagraphs && content.descriptionParagraphs.length > 0 ? (
-            content.descriptionParagraphs.map((para, i) => (
-              <p 
-                key={i} 
-                className={i === 0 ? "font-bold text-zinc-800 text-sm sm:text-base md:text-lg" : "text-zinc-600 text-xs sm:text-sm md:text-[15px]"}
-              >
-                {para.split('\n').map((line, idx) => (
-                  <span key={idx}>
-                    {idx > 0 && <br />}
-                    {line}
-                  </span>
-                ))}
-              </p>
-            ))
-          ) : (
-            <>
-              {content.descriptionLine1 && <p>{content.descriptionLine1}</p>}
-              {content.descriptionLine2 && <p>{content.descriptionLine2}</p>}
-              {content.descriptionLine3 && <p>{content.descriptionLine3}</p>}
-            </>
-          )}
-        </motion.div>
+          {content.descriptionLine1}<br />
+          {content.descriptionLine2}<br />
+          {content.descriptionLine3}
+        </motion.p>
 
         {/* Horizontal Styled Photo Wrapper */}
         <motion.div 
@@ -133,11 +84,11 @@ export default function Hero({ content, onCtaclick, onBlogClick, articles, onArt
           {/* Ambient Background Glow */}
           <div className="absolute -inset-4 bg-gradient-to-tr from-secondary/10 to-rose-200/20 rounded-[44px] blur-2xl pointer-events-none" />
 
-          <div className="relative bg-white p-2.5 sm:p-3 rounded-[24px] sm:rounded-[36px] shadow-2xl border border-rose-100 overflow-hidden transform hover:scale-[1.01] transition-transform duration-500">
+          <div className="relative bg-white p-3 rounded-[28px] sm:rounded-[36px] shadow-2xl border border-rose-50/50 overflow-hidden transform hover:scale-[1.01] transition-transform duration-500">
             <img 
               src={HERO_IMAGE_URL} 
-              alt="信太山新地のお仕事・旅館直営求人・店先顔見せなし" 
-              className="w-full h-auto rounded-[18px] sm:rounded-[28px] object-cover aspect-[16/9] object-center bg-gray-100 shadow-inner"
+              alt="飛田新地のお仕事・料亭直営求人で夢を叶える場所" 
+              className="w-full h-auto rounded-[20px] sm:rounded-[28px] object-cover aspect-[16/9] object-center bg-gray-100"
               decoding="async"
               fetchPriority="high"
               width={800}
@@ -146,15 +97,19 @@ export default function Hero({ content, onCtaclick, onBlogClick, articles, onArt
               id="hero-img-element"
               onError={(e) => {
                 const target = e.currentTarget;
-                target.onerror = null;
-                target.src = '/images/shinodayama_hero_banner_1792225964954.jpg';
+                if (!target.dataset.triedFallback) {
+                  target.dataset.triedFallback = '1';
+                  target.src = '/images/tobita_dream_hero_banner_1782557055526.jpg';
+                } else {
+                  target.onerror = null;
+                }
               }}
             />
             
             {/* Overlapping Glassmorphism Stamp */}
-            <div className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8 bg-white/95 backdrop-blur-md px-3 py-2 sm:p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl border border-rose-100 flex flex-col items-center z-10">
-              <span className="text-secondary font-extrabold text-[10px] sm:text-xs md:text-sm tracking-widest uppercase mb-0.5">信太山新地の当店で</span>
-              <span className="font-extrabold text-xs sm:text-sm md:text-xl tracking-normal text-rose-800">
+            <div className="absolute bottom-6 right-6 md:bottom-8 md:right-8 bg-white/95 backdrop-blur-md p-3 md:p-4 rounded-xl md:rounded-2xl shadow-xl border border-rose-100 flex flex-col items-center z-10">
+              <span className="text-secondary font-extrabold text-xs md:text-sm tracking-widest uppercase mb-0.5">飛田新地で</span>
+              <span className="text-secondary-container font-extrabold text-sm md:text-xl tracking-normal text-[#a13762]">
                 夢を叶えよう！
               </span>
             </div>
@@ -190,21 +145,17 @@ export default function Hero({ content, onCtaclick, onBlogClick, articles, onArt
                   <button
                     key={art.id}
                     onClick={() => onArticleClick && onArticleClick(art.slug)}
-                    className="w-full text-left font-sans text-xs md:text-sm text-on-surface bg-white hover:bg-rose-50/50 p-2.5 sm:p-3 rounded-2xl border border-rose-100 hover:border-rose-300 transition-all flex items-center justify-between gap-3 cursor-pointer group shadow-[0_2px_8px_-3px_rgba(210,84,123,0.06)] hover:shadow-[0_4px_12px_-2px_rgba(210,84,123,0.12)] hover:-translate-y-0.5"
+                    className="w-full text-left font-sans text-xs md:text-sm text-on-surface bg-white hover:bg-secondary-container/10 p-2.5 sm:p-3 rounded-2xl border border-rose-100 hover:border-secondary-container/50 transition-all flex items-center justify-between gap-3 cursor-pointer group shadow-[0_2px_8px_-3px_rgba(210,84,123,0.06)] hover:shadow-[0_4px_12px_-2px_rgba(210,84,123,0.12)] hover:-translate-y-0.5"
                     id={`hero-col-item-${art.id}`}
                   >
                     <div className="flex items-center gap-3 overflow-hidden flex-1">
                       {/* Eyecatch thumbnail */}
-                      <div className="w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden bg-rose-50 border border-rose-100/80 shrink-0 relative flex items-center justify-center shadow-xs">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-rose-50 border border-rose-100/60 shrink-0 relative flex items-center justify-center shadow-xs">
                         <ArticleCardImage
                           src={getValidArticleEyeCatch(art)}
                           alt={art.title}
-                          title={art.title}
-                          articleId={art.id}
-                          slug={art.slug}
                           category={art.category}
                           categoryLabel={art.categoryLabel}
-                          compact={true}
                           className="w-full h-full"
                         />
                       </div>

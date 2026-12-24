@@ -1,110 +1,409 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import express from 'express';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'fs';
+import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
-import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
+import { injectSeoMetadata } from './src/seoHelper';
+import { renderRouteMarkdown } from './src/markdownRenderer';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+let aiClient: GoogleGenAI | null = null;
+function getGenAI(): GoogleGenAI {
+  if (!aiClient) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY environment variable is required');
+    }
+    aiClient = new GoogleGenAI({ apiKey });
+  }
+  return aiClient;
+}
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const DATA_DIR = path.join(process.cwd(), 'data');
+const ARTICLES_FILE = path.join(DATA_DIR, 'blogArticles.json');
+const SITE_CONTENT_FILE = path.join(DATA_DIR, 'siteContent.json');
 
-// Project-wide isolated configurations
-export const FIRESTORE_DATABASE_ID = 'shinodayamashinchi';
-export const GITHUB_REPO_URL = 'https://github.com/shinodayamashinchi/shinodayamashinchi-recruit.git';
-export const GITHUB_REPO_WEB = 'https://github.com/shinodayamashinchi/shinodayamashinchi-recruit';
+// Ensure data directory exists
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
 
-app.use(express.json());
+function isAiBotOrMarkdownRequest(req: express.Request): boolean {
+  // 1. Explicit query parameter ?format=md, ?format=markdown, ?md=1
+  const format = typeof req.query.format === 'string' ? req.query.format.toLowerCase() : '';
+  if (format === 'md' || format === 'markdown' || req.query.md === '1') {
+    return true;
+  }
 
-// API: System Configuration & Isolation Status
-app.get('/api/config', (_req, res) => {
-  res.json({
-    status: 'ok',
-    siteName: '信太山新地求人ガイド',
-    targetRegion: '大阪府和泉市（信太山新地）',
-    databaseId: FIRESTORE_DATABASE_ID,
-    githubRepoUrl: GITHUB_REPO_URL,
-    features: {
-      noStorefrontDisplay: true, // 店先顔見せなし
-      businessType: '旅館', // 料亭ではなく旅館営業
-      monthly20Holiday: true, // 毎月20日一斉定休日
-      shortSessions: true // 最短15分短時間接客
+  // 2. HTTP Accept header specifying markdown
+  const acceptHeader = (req.headers.accept || '').toLowerCase();
+  if (acceptHeader.includes('text/markdown') || acceptHeader.includes('text/x-markdown')) {
+    return true;
+  }
+
+  // 3. User-Agent detection for AI search crawlers and LLM retrieval bots
+  const userAgent = (req.headers['user-agent'] || '').toLowerCase();
+  const aiBotSignatures = [
+    'gptbot',
+    'oai-searchbot',
+    'chatgpt-user',
+    'perplexitybot',
+    'claudebot',
+    'claude-web',
+    'anthropic-ai',
+    'google-extended',
+    'applebot-extended',
+    'ccbot',
+    'diffbot',
+    'bytespider',
+    'cohere-ai',
+    'meta-externalagent'
+  ];
+
+  if (aiBotSignatures.some((bot) => userAgent.includes(bot))) {
+    return true;
+  }
+
+  return false;
+}
+
+async function startServer() {
+  const app = express();
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
+  app.use(express.json({ limit: '50mb' }));
+
+  // 301 Permanent Redirects for legacy/changed URLs (Soft 404 Resolution) & Query sanitization
+  app.use((req, res, next) => {
+    // 1. Sanitize query parameters like ?q={search_term_string} or empty ?q=
+    if (req.query && (req.query.q !== undefined || Object.keys(req.query).some(k => k.includes('search_term_string')))) {
+      const cleanUrl = req.path;
+      return res.redirect(301, cleanUrl);
+    }
+
+    // 2. Soft 404 URL Map
+    const LEGACY_URL_REDIRECTS: Record<string, string> = {
+      '/blog/tobitashinchi-dormitory-lifestyle-support': '/blog/tobitashinchi-housing-support',
+      '/blog/tobitashinchi-tax-declaration-guide': '/blog/tobitashinchi-tax-guide',
+      '/blog/tobitashinchi-privacy-alibi-support': '/blog/tobitashinchi-identity-alibi-safety-measures',
+      '/blog/tobitashinchi-physical-mental-care-guide': '/blog/tobitashinchi-stamina-mental-care-100k',
+      '/blog/tobitashinchi-fake-job-scout-warning': '/blog/tobitashinchi-scout-fraud-avoidance-safe-recruitment',
+      '/blog/tobitashinchi-daily-work-routine-guide': '/blog/tobitashinchi-daily-schedule-work-flow-detail',
+      '/comparison': '/compare',
+      '/target-categories': '/compare',
+      '/target-jobs': '/compare',
+      '/categories': '/compare',
+      '/company': '/about',
+    };
+
+    const cleanReqPath = req.path.replace(/\/$/, '') || '/';
+    const targetRedirect = LEGACY_URL_REDIRECTS[cleanReqPath] || LEGACY_URL_REDIRECTS[req.path];
+    if (targetRedirect) {
+      return res.redirect(301, targetRedirect);
+    }
+
+    next();
+  });
+
+  // Dedicated sitemap.xml route with proper headers (prevents GSC sitemap indexing errors)
+  app.get('/sitemap.xml', (_req, res) => {
+    const sitemapPath = path.join(process.cwd(), 'public', 'sitemap.xml');
+    if (fs.existsSync(sitemapPath)) {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('X-Robots-Tag', 'noindex, follow');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.sendFile(sitemapPath);
+    }
+    return res.status(404).send('Sitemap not found');
+  });
+
+  // Markdown Auto-Delivery (Content Negotiation) for AI Bots & ?format=md / Accept: text/markdown
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/sitemap.xml' || req.path === '/robots.txt') {
+      return next();
+    }
+    // Skip static assets
+    if (/\.(png|jpe?g|gif|webp|svg|css|js|map|ico|woff2?|xml|txt|json)$/i.test(req.path)) {
+      return next();
+    }
+
+    if (isAiBotOrMarkdownRequest(req)) {
+      const { markdown, status } = renderRouteMarkdown(req.path);
+      res.status(status);
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.setHeader('Vary', 'Accept, User-Agent');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      return res.send(markdown);
+    }
+
+    next();
+  });
+
+  // Health check
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  });
+
+  // CMS Login
+  app.post('/api/cms/login', (req, res) => {
+    const { username, password } = req.body || {};
+    const validPasswords = ['admin', 'tobita', 'tobita2026'];
+    if (process.env.ADMIN_PASSWORD) {
+      validPasswords.push(process.env.ADMIN_PASSWORD);
+    }
+
+    const isUserOk = username === 'admin' || !username;
+    const isPassOk = validPasswords.includes(password);
+
+    if (isUserOk && isPassOk) {
+      return res.json({ success: true, message: 'Authenticated' });
+    }
+    return res.status(401).json({ success: false, error: 'IDまたはパスワードが正しくありません。' });
+  });
+
+  // GET Articles
+  app.get('/api/cms/articles', (_req, res) => {
+    try {
+      if (fs.existsSync(ARTICLES_FILE)) {
+        const data = fs.readFileSync(ARTICLES_FILE, 'utf-8');
+        return res.json(JSON.parse(data));
+      }
+      return res.json([]);
+    } catch (e: any) {
+      console.error('Error reading articles:', e);
+      return res.status(500).json({ error: 'Failed to read articles from disk' });
     }
   });
-});
 
-// API: AI Column Generator specialized for 信太山新地
-app.post('/api/generate-column', async (req, res) => {
-  try {
-    const { topic = '店先顔見せなしの安心ルール', category = 'safety' } = req.body;
+  // Admin Auth Middleware for Write Operations
+  const requireAdminAuth = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const authHeader = req.headers.authorization || '';
+    const adminKey = req.headers['x-admin-key'] || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '');
+    const validPass = process.env.ADMIN_PASS || 'tobita2026';
+    if (token === validPass || adminKey === validPass) {
+      return next();
+    }
+    return res.status(403).json({ error: '他からの書き換えは禁止されています（管理者権限が必要です）' });
+  };
 
-    const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
-    if (!apiKey) {
-      return res.status(200).json({
-        content: `【信太山新地求人公式解説】${topic}\n\n大阪府和泉市の信太山新地は、伝統ある旅館直営の営業形態です。\n他の新地と異なり、衣装を着て店先に座る必要は一切なく、旅館の個室や専用スタンドで落ち着いて待機できます。\n1回最短15分の短時間接客、お酒不要、毎月20日の一斉定休など、女性スタッフが安心の就労環境を完全サポートしています。`
+  // POST Articles (Protected)
+  app.post('/api/cms/articles', requireAdminAuth, (req, res) => {
+    try {
+      const articles = req.body;
+      if (!Array.isArray(articles)) {
+        return res.status(400).json({ error: 'Articles must be an array' });
+      }
+      fs.writeFileSync(ARTICLES_FILE, JSON.stringify(articles, null, 2), 'utf-8');
+      return res.json({ success: true, count: articles.length });
+    } catch (e: any) {
+      console.error('Error saving articles:', e);
+      return res.status(500).json({ error: 'Failed to save articles to disk' });
+    }
+  });
+
+  // GET Site Content
+  app.get('/api/cms/site', (_req, res) => {
+    try {
+      if (fs.existsSync(SITE_CONTENT_FILE)) {
+        const data = fs.readFileSync(SITE_CONTENT_FILE, 'utf-8');
+        return res.json(JSON.parse(data));
+      }
+      return res.json({});
+    } catch (e: any) {
+      console.error('Error reading site content:', e);
+      return res.status(500).json({ error: 'Failed to read site content' });
+    }
+  });
+
+  // POST Site Content (Protected)
+  app.post('/api/cms/site', requireAdminAuth, (req, res) => {
+    try {
+      const siteContent = req.body;
+      fs.writeFileSync(SITE_CONTENT_FILE, JSON.stringify(siteContent, null, 2), 'utf-8');
+      return res.json({ success: true });
+    } catch (e: any) {
+      console.error('Error saving site content:', e);
+      return res.status(500).json({ error: 'Failed to save site content' });
+    }
+  });
+
+  // POST Generate Articles via Gemini
+  app.post('/api/cms/generate-articles', async (req, res) => {
+    try {
+      const { model = 'gemini', count = 1, category = 'beginner', customTopic } = req.body || {};
+      
+      let ai;
+      try {
+        ai = getGenAI();
+      } catch (err: any) {
+        return res.status(400).json({
+          success: false,
+          error: 'GEMINI_API_KEY がサーバーに設定されていません。管理画面から直接APIキーを入力するか、環境変数を設定してください。'
+        });
+      }
+
+      const categoryLabels: Record<string, string> = {
+        job: '仕事内容',
+        salary: '給料・待遇',
+        beginner: '未経験者向け',
+        experienced: '経験者向け',
+        interview: '面接・お仕事の流れ',
+        workstyle: '働き方・ライフスタイル',
+        shops: 'お店選び',
+        dorm: '寮・出稼ぎ',
+        safety: '安心・身バレ対策',
+        beauty: '美容・体調管理',
+        faq: 'よくある質問'
+      };
+
+      const selectedCategoryLabel = categoryLabels[category] || 'お役立ちガイド';
+      const prompt = `あなたは飛田新地の老舗料亭で長年働く信頼できる女性サポートスタッフ「さくら」です。
+これから飛田新地で働きたいと考えている未経験・不安を抱える女性に向けて、安心感と説得力のある解説コラム記事を ${count} 件作成してください。
+
+【対象カテゴリ】: ${selectedCategoryLabel} (${category})
+${customTopic ? `【指定テーマ】: ${customTopic}` : ''}
+
+必ず以下のJSON配列形式（\`\`\`json ... \`\`\` 等のマーカーは含めず、純粋な有効なJSONのみ）で返してください:
+[
+  {
+    "id": "gen_${Date.now()}_1",
+    "title": "記事タイトル（32文字前後・SEO最適化）",
+    "slug": "英語-ハイフン区切りの一意のスラッグ",
+    "category": "${category}",
+    "categoryLabel": "${selectedCategoryLabel}",
+    "publishedAt": "${new Date().toISOString().split('T')[0]}",
+    "readTime": "4分",
+    "summary": "100文字程度の要約",
+    "eyeCatch": "🌸",
+    "author": {
+      "name": "さくら",
+      "role": "女性サポートスタッフ（歴8年）",
+      "avatar": "👩‍💼"
+    },
+    "tags": ["タグ1", "タグ2", "タグ3"],
+    "content": [
+      { "type": "p", "text": "導入段落..." },
+      { "type": "h2", "text": "見出し2" },
+      { "type": "p", "text": "解説本文..." },
+      { "type": "list", "items": ["項目1", "項目2", "項目3"] },
+      { "type": "cta" },
+      { "type": "h2", "text": "まとめ" },
+      { "type": "p", "text": "まとめのメッセージ..." }
+    ]
+  }
+]`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+        }
+      });
+
+      const responseText = response.text || '[]';
+      let articles = [];
+      try {
+        articles = JSON.parse(responseText.trim());
+      } catch (parseErr) {
+        // Strip markdown code blocks if any
+        const cleaned = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
+        articles = JSON.parse(cleaned);
+      }
+
+      if (!Array.isArray(articles)) {
+        articles = [articles];
+      }
+
+      return res.json({
+        success: true,
+        count: articles.length,
+        articles
+      });
+
+    } catch (e: any) {
+      console.error('Error generating articles:', e);
+      return res.status(500).json({
+        success: false,
+        error: e.message || 'コラム生成中にエラーが発生しました。'
       });
     }
+  });
 
-    const ai = new GoogleGenAI({ apiKey });
-    const prompt = `あなたは「信太山新地求人公式サイト（信太山ガールズ）」の専任女性採用担当ライターです。
-以下の前提条件とレギュレーションを【絶対遵守】して、求職中の女性（20代〜40代、未経験者多数）が安心して読めるコラム記事を作成してください。
-
-【厳格なレギュレーション】
-1. 対象地域：大阪府和泉市「信太山新地（しのだやま）」
-2. 営業形態：料亭ではなく【旅館】営業です。
-3. 最大の特徴：【店先での顔見せ（顔出し・上がり框に座る行為）は一切ありません】。個室や専用スタンド待機です。
-4. 過去の他新地（飛田新地、松島新地、滝井新地等）の店舗名や独自ルール（料亭組合、青春通り、おばちゃん呼び込みなど）は絶対に出さず、信太山新地の正確な一次情報（仲居さんの客案内、全室シャワー完備、ゴム着用徹底、泥酔客拒否）で執筆してください。
-5. 待遇：15分単位の明確な給料（15分3,800円〜）、時給1万円保証・日給保証、即日全額日払い現金手渡し。毎月20日の一斉定休日。
-
-【記事テーマ】: ${topic}
-【カテゴリ】: ${category}
-
-【出力フォーマット】
-- 魅力的なタイトル（35文字前後）
-- 導入リード文
-- 3つの見出し（H2）と解説
-- まとめと公式LINE無料相談への誘導`;
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt
-    });
-
-    const text = response.text || '';
-    return res.json({ content: text });
-  } catch (err: any) {
-    console.error('Column generation error:', err);
-    return res.status(500).json({ error: 'AI generation failed', message: err.message });
-  }
-});
-
-// Setup Vite middlewares in development or serve static in production
-async function startServer() {
+  // Vite middleware & dynamic SSR SEO HTML serving
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer } = await import('vite');
-    const vite = await createServer({
+    const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa'
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    app.use('*', async (req, res, next) => {
+      const url = req.originalUrl;
+      // Do not handle /api routes here
+      if (url.startsWith('/api')) {
+        return next();
+      }
+      try {
+        const indexPath = path.join(process.cwd(), 'index.html');
+        let template = fs.readFileSync(indexPath, 'utf-8');
+        template = await vite.transformIndexHtml(url, template);
+        const { html, status } = injectSeoMetadata(template, url);
+        if (status === 404) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(html);
+      } catch (e) {
+        vite.ssrFixStacktrace(e as Error);
+        next(e);
+      }
+    });
   } else {
-    app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    const distPath = path.join(process.cwd(), 'dist');
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req, res) => {
+      try {
+        const cleanPath = req.path.replace(/\/$/, '') || '/';
+        const indexPath = path.join(distPath, 'index.html');
+        const nestedIndex = path.join(distPath, cleanPath, 'index.html');
+        const directHtml = path.join(distPath, `${cleanPath}.html`);
+
+        if (cleanPath === '/' && fs.existsSync(indexPath)) {
+          return res.status(200).sendFile(indexPath);
+        }
+        if (cleanPath !== '/' && fs.existsSync(nestedIndex)) {
+          return res.status(200).sendFile(nestedIndex);
+        }
+        if (cleanPath !== '/' && fs.existsSync(directHtml)) {
+          return res.status(200).sendFile(directHtml);
+        }
+
+        if (!fs.existsSync(indexPath)) {
+          return res.status(404).send('Not Found');
+        }
+        const template = fs.readFileSync(indexPath, 'utf-8');
+        const { html, status } = injectSeoMetadata(template, req.originalUrl);
+        if (status === 404) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(html);
+      } catch (e) {
+        console.error('Error serving index.html:', e);
+        res.status(500).send('Internal Server Error');
+      }
     });
   }
 
-  app.listen(PORT, () => {
-    console.log(`[Shinodayama Server] running on http://localhost:${PORT}`);
-    console.log(`[Firestore Database] set to: ${FIRESTORE_DATABASE_ID}`);
-    console.log(`[GitHub Sync Target] set to: ${GITHUB_REPO_URL}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://localhost:${PORT}`);
   });
 }
 
-startServer();
+export { injectSeoMetadata };
+
+startServer().catch((err) => {
+  console.error('Fatal error starting server:', err);
+  process.exit(1);
+});

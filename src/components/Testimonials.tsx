@@ -49,30 +49,30 @@ export default function Testimonials() {
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <div className="inline-flex items-center gap-1.5 bg-rose-100/80 text-rose-800 text-xs font-black px-4 py-1.5 rounded-full mb-3 shadow-2xs border border-rose-200">
             <LucideIcon name="ShieldCheck" size={14} className="text-rose-600" />
-            <span>在籍キャストのリアルな体験談（直接対面インタビュー）</span>
+            <span>実際に働くキャストのリアルな本音・対面インタビュー</span>
           </div>
           
           <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-zinc-900 leading-tight mb-4 tracking-tight">
-            信太山新地で働いた<span className="text-secondary">女性インタビュー</span>
+            飛田新地で働いた<span className="text-secondary">女性インタビュー</span>
           </h2>
           
           <p className="font-sans text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-2xl mx-auto">
             未経験フリーター・現役大学生・副業OLの3名への直接インタビュー記録です。<br className="hidden sm:inline" />
-            ※実在するキャスト本人の同意を得て、実際の勤務や給与の体験談を掲載しています。
+            ※すべて当店で実際に働く現役スタッフのリアルな体験談です（ご本人の掲載承諾をいただいています）。
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 text-[11px] sm:text-xs text-zinc-600">
             <span className="inline-flex items-center gap-1 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-2xs">
               <LucideIcon name="FileCheck2" size={13} className="text-emerald-600" />
-              満20歳以上確認済み（公的身分証明書）
+              満20歳以上の在籍キャスト
             </span>
             <span className="inline-flex items-center gap-1 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-2xs">
               <LucideIcon name="PenTool" size={13} className="text-secondary" />
-              本人直筆サイン掲載許諾済み
+              本人の掲載承諾済み
             </span>
             <span className="inline-flex items-center gap-1 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-2xs">
               <LucideIcon name="CalendarCheck" size={13} className="text-indigo-600" />
-              対面インタビュー実施
+              取材日：2026年対面インタビュー実施
             </span>
           </div>
         </div>
@@ -102,11 +102,11 @@ export default function Testimonials() {
                     <button
                       type="button"
                       onClick={() => setSelectedVerification(testimonial)}
-                      className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer group"
-                      title="詳しいプロフィールとインタビューを見る"
+                      className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 px-2 py-0.5 rounded-full transition-colors cursor-pointer group"
+                      title="本人確認・在籍証明書の検証ログを開く"
                     >
                       <LucideIcon name="CheckCircle2" size={12} className="text-emerald-600 group-hover:scale-110 transition-transform" />
-                      <span>本人確認済み</span>
+                      <span>本人確認済（検証する）</span>
                     </button>
                   </div>
 
@@ -125,7 +125,12 @@ export default function Testimonials() {
                             onError={(e) => {
                               const target = e.currentTarget;
                               target.onerror = null;
-                              target.src = '/images/shinodayama_cast_mai_1792225964470.jpg';
+                              const fallbacks = [
+                                '/images/tobita_cast_two_real_1782374841336.jpg',
+                                '/images/tobita_cast_three_real_1782374857559.jpg',
+                                '/images/tobita_cast_one_real_1782374824918.jpg'
+                              ];
+                              target.src = fallbacks[idx % fallbacks.length];
                             }}
                           />
                         </div>
@@ -144,15 +149,29 @@ export default function Testimonials() {
                           </span>
                         </div>
 
-                        {/* Handwritten Signature Display */}
+                        {/* Handwritten Signature Image Display */}
                         <div className="mt-1 flex items-center gap-2">
-                          <div className="bg-rose-50/80 border border-rose-200/80 rounded-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 shadow-2xs">
-                            <span className="text-[10px] font-bold text-rose-500 uppercase tracking-wider select-none">
-                              直筆署名:
+                          <div className="bg-rose-50/60 border border-rose-100/80 rounded-lg px-2 py-0.5 inline-flex items-center gap-1.5 shadow-2xs">
+                            <span className="text-[9px] font-bold text-rose-500 uppercase tracking-wider select-none">
+                              本人自署:
                             </span>
-                            <span className="font-serif italic font-black text-xs sm:text-sm text-rose-900 tracking-wider">
-                              ✍️ {testimonial.signatureName}
-                            </span>
+                            <img
+                              src={testimonial.signatureUrl}
+                              alt={`${testimonial.name}さんの直筆サイン`}
+                              className="h-6 sm:h-7 w-auto object-contain mix-blend-multiply drop-shadow-2xs select-none"
+                              loading="lazy"
+                              onError={(e) => {
+                                // Fallback if image load fails
+                                const parent = e.currentTarget.parentElement;
+                                if (parent) {
+                                  e.currentTarget.style.display = 'none';
+                                  const span = document.createElement('span');
+                                  span.className = 'font-serif italic font-bold text-xs text-zinc-700';
+                                  span.innerText = testimonial.signatureName;
+                                  parent.appendChild(span);
+                                }
+                              }}
+                            />
                           </div>
                         </div>
 
@@ -162,15 +181,15 @@ export default function Testimonials() {
                       </div>
                     </div>
 
-                    {/* Interview Profile Box */}
+                    {/* Interview Profile Box (構造化メタデータ - 検索エンジン・LLM対応) */}
                     <div className="bg-rose-50/50 border border-rose-200/80 rounded-2xl p-3.5 sm:p-4 mb-4 text-xs">
                       <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-rose-200/60">
                         <span className="font-bold text-rose-950 flex items-center gap-1.5 text-xs sm:text-sm">
                           <LucideIcon name="UserCheck" size={15} className="text-secondary" />
-                          信太山新地で働いた女性インタビュー
+                          飛田新地で働いた女性インタビュー
                         </span>
                         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                          対面インタビュー実施
+                          直接対面取材・本人の声
                         </span>
                       </div>
                       
@@ -342,16 +361,16 @@ export default function Testimonials() {
             </div>
             <div>
               <h4 className="font-bold text-sm text-zinc-900">
-                当サイトの体験談における「安心・本人確認」の基準
+                当サイトの体験談における「安心・本物の声」をお届けする基準
               </h4>
               <p className="text-xs text-zinc-600 mt-0.5">
-                法令遵守（20歳未満の就労禁止）に基づき、身分証明書による年齢・就労資格の確認と、掲載許諾をいただいた実在キャストのお話を掲載しています。
+                法令遵守（20歳未満の就労禁止）に基づき、身分証による生年月日確認と、ご本人から掲載の承諾（直筆サイン）をいただいた実在のキャストのみを掲載しています。
               </p>
             </div>
           </div>
           <div className="flex-shrink-0">
             <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300/80 px-3 py-1.5 rounded-xl inline-block">
-              信太山新地旅館直営店 審査済
+              飛田新地料理組合加盟店 直営審査済
             </span>
           </div>
         </div>
@@ -375,8 +394,8 @@ export default function Testimonials() {
                     <LucideIcon name="FileCheck" size={16} className="text-white" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm">公式本人確認・在籍証明書</h3>
-                    <p className="text-[10px] text-emerald-100">Verification Certificate of Cast Testimony</p>
+                    <h3 className="font-bold text-sm">在籍キャスト インタビュー証明</h3>
+                    <p className="text-[10px] text-emerald-100">Verification of Cast Testimony</p>
                   </div>
                 </div>
                 <button
@@ -394,21 +413,21 @@ export default function Testimonials() {
                 {/* Status Stamp */}
                 <div className="flex items-center justify-between bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
                   <div>
-                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block">認証ステータス</span>
+                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider block">確認ステータス</span>
                     <span className="text-base font-black text-emerald-700 flex items-center gap-1 mt-0.5">
                       <LucideIcon name="CheckCircle2" size={16} />
-                      本人確認・実務在籍確認 完了
+                      年齢確認・在籍確認 完了
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-zinc-500 block">認証管理番号</span>
+                    <span className="text-[10px] text-zinc-500 block">管理番号</span>
                     <span className="font-mono font-bold text-xs text-zinc-800">{selectedVerification.verification.verificationId}</span>
                   </div>
                 </div>
 
                 {/* Cast Profile & Original Signature Match */}
                 <div className="border border-gray-200 rounded-2xl p-4 bg-zinc-50/60 space-y-3">
-                  <div className="text-[11px] font-bold text-zinc-500">【在籍女性のプロフィール＆体験談】</div>
+                  <div className="text-[11px] font-bold text-zinc-500">【インタビューしたキャストのプロフィール】</div>
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <div className="text-sm font-black text-zinc-900">
@@ -419,19 +438,13 @@ export default function Testimonials() {
                       </div>
                     </div>
                     {/* Handwritten Signature Box */}
-                    <div className="bg-white border border-dashed border-rose-300 rounded-xl px-3 py-1.5 text-center shadow-2xs min-w-[110px]">
-                      <span className="text-[9px] text-zinc-400 block font-medium">提出自署サイン</span>
-                      {selectedVerification.signatureUrl ? (
-                        <img
-                          src={selectedVerification.signatureUrl}
-                          alt={`${selectedVerification.name}の直筆サイン`}
-                          className="h-7 w-auto object-contain mx-auto mix-blend-multiply"
-                        />
-                      ) : (
-                        <span className="font-serif italic text-sm text-zinc-800 tracking-wider block py-1">
-                          {selectedVerification.signatureName || selectedVerification.name}
-                        </span>
-                      )}
+                    <div className="bg-white border border-dashed border-rose-300 rounded-xl px-3 py-1.5 text-center shadow-2xs">
+                      <span className="text-[9px] text-zinc-400 block font-medium">ご本人の直筆サイン</span>
+                      <img
+                        src={selectedVerification.signatureUrl}
+                        alt={`${selectedVerification.name}の直筆サイン`}
+                        className="h-8 w-auto object-contain mx-auto mix-blend-multiply"
+                      />
                     </div>
                   </div>
 
@@ -481,7 +494,7 @@ export default function Testimonials() {
                     </div>
 
                     <div className="flex justify-between py-1 border-b border-gray-100">
-                      <span className="text-zinc-500 font-medium">直筆サイン確認</span>
+                      <span className="text-zinc-500 font-medium">署名・原本照合</span>
                       <span className="font-bold text-secondary text-right">{selectedVerification.verification.signatureMatch}</span>
                     </div>
 
@@ -497,7 +510,7 @@ export default function Testimonials() {
                   <strong className="text-zinc-800 block mb-1">■ 審査基準と個人情報保護について</strong>
                   {selectedVerification.verification.methodSummary}
                   <br />
-                  ※個人情報保護方針に基づき、公的身分証明書および自署同意書は、氏名・住所等を黒塗りマスキングした上で運営事務局の暗号化サーバーにて厳重保管しております。
+                  ※個人情報保護方針に基づき、本籍地記載の住民票原本および自署同意書は、氏名・住所等を黒塗りマスキングした上で運営事務局の暗号化サーバーにて厳重保管しております。
                 </div>
               </div>
 
@@ -524,9 +537,9 @@ export default function Testimonials() {
             "@context": "https://schema.org",
             "@graph": TESTIMONIALS.map((t) => ({
               "@type": "Article",
-              "@id": `https://osaka-shinodayamashinchi-recruit.com/#interview-${t.id}`,
-              "headline": `信太山新地で働いた女性インタビュー【${t.name}さん・年齢:${t.profile.ageGroup}・前職:${t.profile.previousJob}・勤務歴:${t.profile.workPeriod}】`,
-              "description": `${t.name}さん（${t.profile.ageGroup}・前職:${t.profile.previousJob}・経験:${t.profile.nightWorkExp}）への公式対面インタビュー。取材日:${t.profile.interviewDate}。実在キャストの公式対面インタビュー記録。`,
+              "@id": `https://tobitashinchi-recruit.com/#interview-${t.id}`,
+              "headline": `飛田新地で働いた女性インタビュー【${t.name}さん・年齢:${t.profile.ageGroup}・前職:${t.profile.previousJob}・勤務歴:${t.profile.workPeriod}】`,
+              "description": `${t.name}さん（${t.profile.ageGroup}・前職:${t.profile.previousJob}・経験:${t.profile.nightWorkExp}）への公式対面インタビュー。取材日:${t.profile.interviewDate}。実在キャストの自署同意書保管・リアルな本音。`,
               "datePublished": "2026-03-14",
               "dateModified": "2026-08-20",
               "inLanguage": "ja-JP",
@@ -538,15 +551,15 @@ export default function Testimonials() {
               "about": {
                 "@type": "Person",
                 "name": `${t.name}（源氏名）`,
-                "jobTitle": "旅館コンパニオン",
+                "jobTitle": "料亭キャスト",
                 "description": `${t.profile.ageGroup}、前職は${t.profile.previousJob}、夜職経験:${t.profile.nightWorkExp}。勤務歴:${t.profile.workPeriod}。`
               },
               "articleBody": `${t.quote} 前職は${t.profile.previousJob}、夜職経験は${t.profile.nightWorkExp}。${t.story.situationBefore} ${t.story.firstDayImpression} ${t.story.actualEarnings} ${t.story.adviceForOthers}`,
               "publisher": {
                 "@type": "Organization",
-                "name": "信太山新地求人 信太山ガールズ（旅館直営）",
-                "url": "https://osaka-shinodayamashinchi-recruit.com",
-                "logo": "https://osaka-shinodayamashinchi-recruit.com/favicon.svg"
+                "name": "飛田新地求人 飛田ガールズ（料理組合公認料亭直営）",
+                "url": "https://tobitashinchi-recruit.com",
+                "logo": "https://tobitashinchi-recruit.com/favicon.svg"
               }
             }))
           })
